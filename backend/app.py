@@ -232,12 +232,121 @@ def api_error(status: int, message: str, code: str | None = None) -> JSONRespons
     return JSONResponse(status_code=status, content=payload)
 
 
-# ---------- SQLite Setup ----------
+# ---------- Database Adapter (Neon PostgreSQL on Vercel, SQLite locally) ----------
 
-db = sqlite3.connect(str(DB_PATH), check_same_thread=False)
-db.row_factory = sqlite3.Row
-db.execute("PRAGMA foreign_keys = ON")
-db.execute("PRAGMA journal_mode = WAL")
+DATABASE_URL = (
+    os.environ.get("POSTGRES_URL")
+    or os.environ.get("DATABASE_URL")
+    or os.environ.get("POSTGRES_URL_NON_POOLING")
+    or ""
+).strip()
+DB_ENGINE = "postgres" if DATABASE_URL.startswith(("postgres://", "postgresql://")) else "sqlite"
+
+
+def _adapt_sql_for_postgres(sql: str) -> str:
+    s = sql.replace("?", "%s")
+    s = s.replace("IFNULL(", "COALESCE(")
+    s = s.replace(" LIKE ", " ILIKE ")
+    s = s.replace(" REAL ", " DOUBLE PRECISION ")
+    if "INSERT OR IGNORE INTO " in s:
+        s = s.replace("INSERT OR IGNORE INTO ", "INSERT INTO ")
+        s = s.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+    return s
+
+
+class _PgCursorProxy:
+    def __init__(self, cur: Any):
+        self._cur = cur
+
+    @property
+    def rowcount(self) -> int:
+        return self._cur.rowcount
+
+    def fetchone(self) -> Any:
+        return self._cur.fetchone()
+
+    def fetchall(self) -> list[Any]:
+        return self._cur.fetchall()
+
+
+class DBAdapter:
+    """Thin dual-backend wrapper: PostgreSQL (psycopg) when DATABASE_URL is set, else SQLite."""
+
+    def __init__(self, dsn: str):
+        self._dsn = dsn
+        self._is_pg = DB_ENGINE == "postgres"
+        self._conn: Any = None
+        if self._is_pg:
+            self._connect_pg()
+        else:
+            self._conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+            self._conn.row_factory = sqlite3.Row
+            self._conn.execute("PRAGMA foreign_keys = ON")
+            self._conn.execute("PRAGMA journal_mode = WAL")
+
+    def _connect_pg(self) -> None:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        dsn = self._dsn
+        if dsn.startswith("postgres://"):
+            dsn = "postgresql://" + dsn[len("postgres://"):]
+        self._conn = psycopg.connect(dsn, row_factory=dict_row, autocommit=False)
+
+    def _ensure_pg(self) -> None:
+        if self._conn is None or self._conn.closed:
+            self._connect_pg()
+
+    def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
+        if not self._is_pg:
+            return self._conn.execute(sql, params)
+        pg_sql = _adapt_sql_for_postgres(sql)
+        for attempt in range(2):
+            try:
+                self._ensure_pg()
+                cur = self._conn.cursor()
+                cur.execute(pg_sql, params)
+                return _PgCursorProxy(cur)
+            except Exception as exc:
+                msg = str(exc).lower()
+                is_conn_err = any(
+                    k in msg for k in ("closed", "connection", "ssl", "broken pipe", "eof", "terminating")
+                )
+                if attempt == 0 and is_conn_err:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                    self._connect_pg()
+                    continue
+                if self._conn is not None and not self._conn.closed:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                raise
+
+    def executescript(self, script: str) -> None:
+        if not self._is_pg:
+            self._conn.executescript(script)
+            return
+        self._ensure_pg()
+        cur = self._conn.cursor()
+        for stmt in script.split(";"):
+            cleaned = stmt.strip()
+            if not cleaned:
+                continue
+            cur.execute(_adapt_sql_for_postgres(cleaned))
+
+    def commit(self) -> None:
+        if not self._is_pg:
+            self._conn.commit()
+            return
+        if self._conn is not None and not self._conn.closed:
+            self._conn.commit()
+
+
+db = DBAdapter(DATABASE_URL)
 
 
 def init_db() -> None:
@@ -776,7 +885,7 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "runtime": "python-fastapi", "vercel": IS_VERCEL}
+    return {"ok": True, "runtime": "python-fastapi", "db": DB_ENGINE, "vercel": IS_VERCEL}
 
 
 @app.get("/api/universities")
