@@ -57,6 +57,7 @@
   --brand-logo-accent: #0A7A90;
   --brand-icon-accent: #1A9FB8;
   --brand-navy-ink: #0D2765;
+  --logo-badge-bg: #FFFFFF;
 
   /* Semantic status */
   --status-success: #15803D;
@@ -116,6 +117,7 @@
   --brand-action-hover: #3F66E0;
   --brand-logo-accent: #22B5CD;
   --brand-icon-accent: #22B5CD;
+  --logo-badge-bg: #F0F4FC;
 
   /* Semantic status */
   --status-success: #34D399;
@@ -153,6 +155,45 @@ body {
 select option {
   background-color: var(--bg-surface);
   color: var(--text-primary);
+}
+
+/* Smooth infinite university marquee */
+@keyframes um-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.um-marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+
+.um-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: um-marquee 90s linear infinite;
+  will-change: transform;
+}
+
+.um-marquee-mask:hover .um-marquee-track,
+.um-marquee-mask:focus-within .um-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um-marquee-mask {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .um-marquee-track {
+    animation: none;
+  }
 }
 
 h1,

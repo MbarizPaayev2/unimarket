@@ -11,7 +11,8 @@ import {
   Package,
   Search,
 } from 'lucide-react';
-import { api, type Listing } from '../lib/api';
+import { api, type Listing, type University } from '../lib/api';
+import { UNIVERSITY_LOGOS } from '../lib/universityLogos';
 import { useCatalog } from '../hooks/useCatalog';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -26,6 +27,47 @@ const CATEGORY_ICONS: Record<string, typeof BookOpen> = {
   notes: FileText,
   other: Package,
 };
+
+function UniversityPill({
+  uni,
+  decorative = false,
+}: {
+  uni: University;
+  decorative?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const logoSrc = UNIVERSITY_LOGOS[uni.short_name];
+
+  return (
+    <Link
+      to={`/listings?university_id=${encodeURIComponent(uni.id)}`}
+      tabIndex={decorative ? -1 : undefined}
+      title={uni.name}
+      className="inline-flex items-center gap-2 h-11 pl-2 pr-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-interactive)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0 whitespace-nowrap"
+    >
+      <span className="w-7 h-7 rounded-full bg-[var(--logo-badge-bg)] border border-[var(--border-default)] flex items-center justify-center overflow-hidden shrink-0">
+        {logoSrc && !failed ? (
+          <img
+            src={logoSrc}
+            alt={decorative ? '' : uni.short_name}
+            width={22}
+            height={22}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="w-[22px] h-[22px] object-contain"
+          />
+        ) : (
+          <GraduationCap
+            className="w-4 h-4 text-[var(--accent-primary)] shrink-0"
+            aria-hidden="true"
+          />
+        )}
+      </span>
+      <span>{uni.short_name}</span>
+    </Link>
+  );
+}
 
 export function HomePage() {
   const { lang, t } = useLanguage();
@@ -113,35 +155,33 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* University Quick Filters (real catalog data) */}
+      {/* University Quick Filters — smooth infinite marquee with official logos */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <h2 className="text-lg sm:text-xl font-semibold font-heading text-[var(--text-primary)] mb-3.5">
           {t.home.universitiesTitle}
         </h2>
         {catalogLoading ? (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-24 rounded-full shrink-0" />
+          <div className="flex gap-2.5 overflow-hidden pb-1">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <Skeleton key={i} className="h-11 w-28 rounded-full shrink-0" />
             ))}
           </div>
         ) : universities.length === 0 ? (
           <p className="text-sm text-[var(--text-muted)]">{t.home.universitiesEmpty}</p>
         ) : (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            {universities.map((uni) => (
-              <Link
-                key={uni.id}
-                to={`/listings?university_id=${encodeURIComponent(uni.id)}`}
-                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-interactive)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0 whitespace-nowrap"
-                title={uni.name}
-              >
-                <GraduationCap
-                  className="w-4 h-4 text-[var(--accent-primary)] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{uni.short_name}</span>
-              </Link>
-            ))}
+          <div className="um-marquee-mask py-1">
+            <div className="um-marquee-track">
+              <div className="flex items-center gap-2.5 pr-2.5">
+                {universities.map((uni) => (
+                  <UniversityPill key={uni.id} uni={uni} />
+                ))}
+              </div>
+              <div aria-hidden="true" className="flex items-center gap-2.5 pr-2.5">
+                {universities.map((uni) => (
+                  <UniversityPill key={`dup-${uni.id}`} uni={uni} decorative />
+                ))}
+              </div>
+            </div>
           </div>
         )}
       </section>
