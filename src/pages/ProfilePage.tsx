@@ -275,7 +275,7 @@ export function ProfilePage() {
                   variant="secondary"
                   size="md"
                   fullWidth
-                  leftIcon={<ShieldCheck className="w-4 h-4 text-[var(--status-rent)]" aria-hidden="true" />}
+                  leftIcon={<ShieldCheck className="w-4 h-4 text-[var(--accent-primary)]" aria-hidden="true" />}
                 >
                   {t.nav.admin}
                 </ButtonLink>

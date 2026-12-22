@@ -222,7 +222,7 @@ export function AdminPage() {
       value: universities.length,
       icon: Globe,
       target: 'domains' as AdminTab,
-      iconClass: 'bg-[var(--status-rent-bg)] text-[var(--status-rent)]',
+      iconClass: 'bg-[var(--accent-soft)] text-[var(--accent-primary)]',
     },
   ];
 
@@ -231,7 +231,7 @@ export function AdminPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <span className="w-11 h-11 rounded-2xl bg-[var(--status-rent-bg)] text-[var(--status-rent)] flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-primary)] flex items-center justify-center shrink-0">
             <ShieldCheck className="w-6 h-6" aria-hidden="true" />
           </span>
           <div className="min-w-0">

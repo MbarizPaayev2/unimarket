@@ -29,7 +29,7 @@ export function Tooltip({ content, placement = 'top', className, children }: Too
           role="tooltip"
           className={cn(
             'pointer-events-none absolute left-1/2 -translate-x-1/2 z-50 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap',
-            'bg-[var(--brand-action)] text-white shadow-[var(--shadow-sm)]',
+            'bg-[var(--bg-tooltip)] text-[var(--text-tooltip)] border border-[var(--border-strong)] shadow-[var(--shadow-sm)]',
             placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
           )}
         >

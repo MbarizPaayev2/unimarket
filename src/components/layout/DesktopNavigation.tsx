@@ -55,8 +55,8 @@ export function DesktopNavigation() {
             cn(
               LINK_BASE,
               isActive
-                ? 'bg-[var(--status-rent-bg)] text-[var(--status-rent)]'
-                : 'text-[var(--status-rent)] hover:bg-[var(--status-rent-bg)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-soft)]'
             )
           }
         >

@@ -34,6 +34,14 @@
   --bg-inset: #EFF3F8;
   --bg-glass: rgba(255, 255, 255, 0.90);
   --bg-overlay: rgba(15, 23, 42, 0.45);
+  --bg-cta: #0F172A;
+  --bg-cta-border: rgba(15, 23, 42, 0.08);
+  --bg-cta-btn: #FFFFFF;
+  --text-cta-btn: #0F172A;
+  --bg-cta-btn-hover: #F1F5F9;
+  --bg-tooltip: #0F172A;
+  --text-tooltip: #F8FAFC;
+  --switch-knob: #FFFFFF;
 
   /* Borders (neutral slate hairlines) */
   --border-default: rgba(15, 23, 42, 0.08);
@@ -64,16 +72,35 @@
   --status-success-bg: rgba(21, 128, 61, 0.10);
   --status-verified: #0A7A90;
   --status-verified-bg: rgba(10, 122, 144, 0.10);
-  --status-warning: #B45309;
-  --status-warning-solid: #FFB703;
-  --status-warning-bg: rgba(255, 183, 3, 0.18);
+  --status-warning: #92400E;
+  --status-warning-solid: #FEF3C7;
+  --status-warning-ink: #92400E;
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
   --status-danger: #B91C1C;
-  --status-danger-solid: #CE3336;
-  --status-danger-hover: #B1272A;
-  --status-danger-bg: rgba(206, 51, 54, 0.10);
-  --status-rent: #6B4ADD;
-  --status-rent-solid: #6B4ADD;
-  --status-rent-bg: rgba(107, 74, 221, 0.10);
+  --status-danger-solid: #DC2626;
+  --status-danger-hover: #B91C1C;
+  --status-danger-bg: rgba(220, 38, 38, 0.10);
+  --status-rent: #5B43D6;
+  --status-rent-solid: rgba(91, 67, 214, 0.92);
+  --status-rent-bg: rgba(91, 67, 214, 0.10);
+  --badge-sale-bg: rgba(15, 23, 42, 0.84);
+  --badge-sale-text: #FFFFFF;
+  --badge-demo-bg: rgba(254, 243, 199, 0.94);
+  --badge-demo-text: #92400E;
+
+  /* Avatar deterministic neutral/muted tones */
+  --avatar-0-bg: #E2E8F0;
+  --avatar-0-fg: #334155;
+  --avatar-1-bg: #CCFBF1;
+  --avatar-1-fg: #0F766E;
+  --avatar-2-bg: #E0E7FF;
+  --avatar-2-fg: #3730A3;
+  --avatar-3-bg: #FEF3C7;
+  --avatar-3-fg: #92400E;
+
+  /* Hero ambient tint */
+  --hero-glow-a: rgba(15, 42, 107, 0.055);
+  --hero-glow-b: rgba(10, 122, 144, 0.05);
 
   /* Elevation & focus */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
@@ -96,6 +123,14 @@
   --bg-inset: #0B0E14;
   --bg-glass: rgba(17, 20, 27, 0.88);
   --bg-overlay: rgba(0, 0, 0, 0.72);
+  --bg-cta: #161E31;
+  --bg-cta-border: rgba(255, 255, 255, 0.10);
+  --bg-cta-btn: #2563EB;
+  --text-cta-btn: #FFFFFF;
+  --bg-cta-btn-hover: #3B82F6;
+  --bg-tooltip: #1E2432;
+  --text-tooltip: #F4F6FA;
+  --switch-knob: #F8FAFC;
 
   /* Borders (neutral silver hairlines) */
   --border-default: rgba(255, 255, 255, 0.09);
@@ -126,21 +161,40 @@
   --status-success-bg: rgba(52, 211, 153, 0.14);
   --status-verified: #2DD4BF;
   --status-verified-bg: rgba(45, 212, 191, 0.14);
-  --status-warning: #FFC433;
-  --status-warning-solid: #FFB703;
-  --status-warning-bg: rgba(255, 183, 3, 0.15);
+  --status-warning: #FCD34D;
+  --status-warning-solid: #F59E0B;
+  --status-warning-ink: #0F172A;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
   --status-danger: #F87171;
-  --status-danger-solid: #DC3B3E;
-  --status-danger-hover: #C42E31;
+  --status-danger-solid: #DC2626;
+  --status-danger-hover: #B91C1C;
   --status-danger-bg: rgba(248, 113, 113, 0.14);
   --status-rent: #A78BFA;
-  --status-rent-solid: #7C5CEB;
+  --status-rent-solid: rgba(109, 74, 221, 0.90);
   --status-rent-bg: rgba(167, 139, 250, 0.15);
+  --badge-sale-bg: rgba(15, 23, 42, 0.82);
+  --badge-sale-text: #F4F6FA;
+  --badge-demo-bg: rgba(46, 38, 20, 0.92);
+  --badge-demo-text: #FCD34D;
+
+  /* Avatar deterministic neutral/muted tones */
+  --avatar-0-bg: #1E293B;
+  --avatar-0-fg: #E2E8F0;
+  --avatar-1-bg: #132E2D;
+  --avatar-1-fg: #5EEAD4;
+  --avatar-2-bg: #1E2242;
+  --avatar-2-fg: #A5B4FC;
+  --avatar-3-bg: #2E2614;
+  --avatar-3-fg: #FCD34D;
+
+  /* Hero ambient tint */
+  --hero-glow-a: rgba(37, 99, 235, 0.09);
+  --hero-glow-b: rgba(45, 212, 191, 0.06);
 
   /* Elevation & focus */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40);
-  --shadow-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-lg: 0 20px 44px -10px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --shadow-xs: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.42);
+  --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 14px -4px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 20px 44px -10px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
   --focus-ring: #60A5FA;
   --focus-ring-soft: rgba(96, 165, 250, 0.28);
 }
@@ -241,6 +295,17 @@ h6,
   border: 1px solid var(--border-default);
   box-shadow: var(--shadow-xs);
 }
+
+.um-hero-ambient {
+  background-image:
+    radial-gradient(60% 65% at 22% 18%, var(--hero-glow-a), transparent 70%),
+    radial-gradient(50% 60% at 80% 22%, var(--hero-glow-b), transparent 70%);
+}
+
+.um-avatar-0 { background-color: var(--avatar-0-bg); color: var(--avatar-0-fg); }
+.um-avatar-1 { background-color: var(--avatar-1-bg); color: var(--avatar-1-fg); }
+.um-avatar-2 { background-color: var(--avatar-2-bg); color: var(--avatar-2-fg); }
+.um-avatar-3 { background-color: var(--avatar-3-bg); color: var(--avatar-3-fg); }
 
 .um-card-hover {
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;

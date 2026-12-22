@@ -14,10 +14,10 @@ export type BadgeVariant =
   | 'counter';
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
-  sale: 'bg-[var(--brand-action)] text-white',
-  rent: 'bg-[var(--status-rent-solid)] text-white',
-  demo: 'bg-[var(--status-warning-solid)] text-[var(--brand-navy-ink)]',
-  reserved: 'bg-[var(--status-warning-solid)] text-[var(--brand-navy-ink)]',
+  sale: 'bg-[var(--badge-sale-bg)] text-[var(--badge-sale-text)] backdrop-blur-xs',
+  rent: 'bg-[var(--status-rent-solid)] text-white backdrop-blur-xs',
+  demo: 'bg-[var(--badge-demo-bg)] text-[var(--badge-demo-text)] backdrop-blur-xs',
+  reserved: 'bg-[var(--badge-demo-bg)] text-[var(--badge-demo-text)] backdrop-blur-xs',
   verified: 'bg-[var(--status-verified-bg)] text-[var(--status-verified)]',
   success: 'bg-[var(--status-success-bg)] text-[var(--status-success)]',
   warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning)]',

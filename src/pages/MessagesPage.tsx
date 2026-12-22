@@ -381,7 +381,7 @@ export function MessagesPage() {
                 )}
 
                 {!isVerified ? (
-                  <div className="p-3 bg-[var(--status-warning-bg)] text-xs font-semibold text-[var(--text-primary)] text-center shrink-0">
+                  <div className="p-3 bg-[var(--status-warning-bg)] text-xs font-semibold text-[var(--status-warning)] text-center shrink-0">
                     {t.messages.verifyNotice}{' '}
                     <Link to="/verify" className="underline text-[var(--accent-primary)]">
                       {t.sell.startVerify}

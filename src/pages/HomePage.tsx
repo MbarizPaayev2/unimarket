@@ -122,8 +122,8 @@ export function HomePage() {
   return (
     <div className="space-y-10 sm:space-y-14 pb-10 sm:pb-14">
       <div>
-        {/* Clean Minimalist Hero — no gradient blobs, no duplicate logo */}
-        <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)]">
+        {/* Clean Minimalist Hero — subtle ambient depth, no gradient blobs, no duplicate logo */}
+        <section className="bg-[var(--bg-surface)] um-hero-ambient border-b border-[var(--border-default)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 text-center">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--status-verified-bg)] text-[var(--status-verified)] text-xs font-semibold mb-5">
               <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -298,19 +298,19 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Minimalist Bottom CTA */}
+      {/* Minimalist Bottom CTA — refined dark obsidian surface */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="rounded-[20px] bg-[var(--brand-action)] text-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="rounded-[20px] bg-[var(--bg-cta)] border border-[var(--bg-cta-border)] text-white p-7 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[var(--shadow-sm)]">
           <div className="space-y-2 max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-bold font-heading">{t.home.ctaTitle}</h2>
-            <p className="text-sm sm:text-base text-white/85 leading-relaxed">{t.home.ctaDesc}</p>
+            <p className="text-sm sm:text-base text-white/80 leading-relaxed">{t.home.ctaDesc}</p>
           </div>
           <ButtonLink
             to="/sell"
             variant="secondary"
             size="lg"
             rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
-            className="shrink-0"
+            className="shrink-0 !bg-[var(--bg-cta-btn)] !text-[var(--text-cta-btn)] hover:!bg-[var(--bg-cta-btn-hover)] !border-transparent"
           >
             {t.home.ctaButton}
           </ButtonLink>

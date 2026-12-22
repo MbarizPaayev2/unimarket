@@ -14,12 +14,22 @@ const SIZE_CLASSES = {
   xl: 'w-16 h-16 text-2xl',
 };
 
+function getAvatarToneClass(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return `um-avatar-${hash % 4}`;
+}
+
 export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
   const initial = (name.trim().charAt(0) || 'U').toUpperCase();
+  const toneClass = src ? 'bg-[var(--bg-subtle)]' : getAvatarToneClass(name);
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-[var(--brand-action)] text-white font-semibold overflow-hidden shrink-0 select-none',
+        'inline-flex items-center justify-center rounded-full font-semibold overflow-hidden shrink-0 select-none',
+        toneClass,
         SIZE_CLASSES[size],
         className
       )}

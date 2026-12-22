@@ -7,18 +7,20 @@
 
 ---
 
-## 1. Brand Palette (Preserved Identity)
+## 1. Brand Palette — Nordic Editorial (60–30–10 System)
 
-| Brand Token | Hex | Purpose |
-|---|---|---|
-| `--brand-navy` | `#0D2765` | Core identity, primary headings (Light), Logo "Uni" (Light), Sale badge |
-| `--brand-blue` | `#1C3DAA` | Hover state for navy actions, avatar fallback |
-| `--brand-teal` | `#0A7A90` | **Primary interactive CTA (Light)**, focus ring (Light), Logo "Market" (Light), Verified badge |
-| `--brand-teal-light` | `#1A9FB8` | Icons, map pins, decorative brand accents (not used for small text on light backgrounds due to 3.14:1 contrast) |
-| `--brand-purple` | `#6B4ADD` | Rent badge, Admin indicator, Tech category icon accent |
-| `--brand-yellow` | `#FFB703` | Demo (`Nümunə`) & Reserved badge fill (always paired with `#0D2765` ink = **8.05:1+** AAA) |
-| `--brand-red` | `#CE3336` | Destructive actions, heart fill, unread counter pill |
-| `--brand-canvas-light` | `#F2F5FC` | Light Mode page canvas |
+> **Color rule:** 60% neutral surfaces, 30% crisp graphite/off-white typography & hairline borders, 10% single primary brand blue (`#0F2A6B` Light / `#2563EB` Dark). Teal (`#0A7A90` / `#2DD4BF`) is reserved for **Verified Student** trust badges & logo accent; purple (`#5B43D6` / `#A78BFA`) is reserved strictly for **Rent** (`İcarə`) listings.
+
+| Brand Token | Light Value | Dark Value | Purpose |
+|---|---|---|---|
+| `--brand-action` | `#0F2A6B` | `#2563EB` | **Single primary CTA** (`+ Elan yerləşdir`, `Axtar`, `Elanlara bax`), active pagination |
+| `--brand-action-hover` | `#1B3F9E` | `#3B82F6` | Primary CTA hover |
+| `--accent-primary` | `#0F2A6B` | `#60A5FA` | Links, active icons, Admin indicators, focus emphasis |
+| `--status-verified` | `#0A7A90` | `#2DD4BF` | Verified student badge & Hero trust pill |
+| `--status-rent` | `#5B43D6` | `#A78BFA` | **Strictly** Rent (`İcarə`) badges & category accents |
+| `--status-warning` | `#92400E` | `#FCD34D` | Warning alerts, Demo (`Nümunə`) & Reserved badges |
+| `--status-danger-solid` | `#DC2626` | `#DC2626` | Destructive actions, heart fill, unread counter pill |
+| `--bg-canvas` | `#F8FAFC` | `#090B10` | Neutral alabaster (Light) / obsidian-carbon (Dark) page canvas |
 
 ---
 
@@ -26,57 +28,65 @@
 
 Components **must** consume semantic CSS variables — never raw hex codes (`#0D2765`, `#FFFFFF`, `bg-white`, `text-slate-*`).
 
-> Contrast ratios below include the Orchestrator's WCAG 2.1 AA adjustments (`#0A7A90` focus ring & small logo accent, `#4F6285` muted text on `#F2F5FC`, `#B91C1C` danger text on tinted Light Mode backgrounds).
-
 | Variable | Light Mode (`:root`) | Dark Mode (`[data-theme="dark"]`) | Contrast / Usage |
 |---|---|---|---|
 | **Surfaces** | | | |
-| `--bg-canvas` | `#F2F5FC` | `#080E1E` | Page background (`html`, `body`); dark navy-slate, never `#000` |
-| `--bg-surface` | `#FFFFFF` | `#0F182E` | Primary cards, sticky header, footer, inputs |
-| `--bg-elevated` | `#FFFFFF` | `#162240` | Modals, dropdowns, popovers, toasts |
-| `--bg-subtle` | `#EDF1FA` | `#131E38` | Segmented track, secondary fills, icon wells, skeletons |
-| `--bg-subtle-hover` | `#E2E8F5` | `#1B294A` | Hover state for subtle fills |
-| `--bg-inset` | `#E8EEF9` | `#0A1124` | Image frames (`aspect-[4/3]`), recessed wells |
-| `--bg-glass` | `rgba(255, 255, 255, 0.92)` | `rgba(15, 24, 46, 0.90)` | Sticky header & 5-tab mobile bottom nav |
-| `--bg-overlay` | `rgba(13, 39, 101, 0.45)` | `rgba(4, 8, 20, 0.72)` | Modal & drawer backdrop |
+| `--bg-canvas` | `#F8FAFC` | `#090B10` | Neutral page background (`html`, `body`); zero heavy blue cast |
+| `--bg-surface` | `#FFFFFF` | `#11141B` | Primary cards, sticky header, footer, inputs |
+| `--bg-elevated` | `#FFFFFF` | `#181C26` | Modals, dropdowns, popovers, toasts |
+| `--bg-marquee` | `#F4F6F9` | `#0D1017` | University logo wall band beneath Hero |
+| `--bg-subtle` | `#F1F5F9` | `#161A24` | Segmented track, secondary fills, icon wells, skeletons |
+| `--bg-subtle-hover` | `#E2E8F0` | `#1E2432` | Hover state for subtle fills |
+| `--bg-inset` | `#EFF3F8` | `#0B0E14` | Image frames (`aspect-[4/3]`), recessed wells |
+| `--bg-glass` | `rgba(255, 255, 255, 0.90)` | `rgba(17, 20, 27, 0.88)` | Sticky header & 5-tab mobile bottom nav |
+| `--bg-overlay` | `rgba(15, 23, 42, 0.45)` | `rgba(0, 0, 0, 0.72)` | Modal & drawer backdrop |
+| `--bg-cta` | `#0F172A` | `#161E31` | Refined dark bottom CTA surface |
+| `--bg-cta-btn` | `#FFFFFF` | `#2563EB` | High-contrast CTA button inside `--bg-cta` (**17.85:1** / **5.17:1**) |
+| `--bg-tooltip` | `#0F172A` | `#1E2432` | Neutral elevated tooltip (`--text-tooltip`: `#F8FAFC` / `#F4F6FA`) |
+| `--switch-knob` | `#FFFFFF` | `#F8FAFC` | Semantic toggle switch knob |
 | **Borders (Hairlines)** | | | |
-| `--border-default` | `rgba(13, 39, 101, 0.09)` | `rgba(148, 175, 224, 0.14)` | Card hairlines, section dividers, header/footer rules |
-| `--border-strong` | `rgba(13, 39, 101, 0.18)` | `rgba(148, 175, 224, 0.26)` | Inputs, outlined buttons, active borders |
-| `--border-interactive` | `rgba(10, 122, 144, 0.45)` | `rgba(34, 181, 205, 0.50)` | Card hover border, focused input border |
+| `--border-default` | `rgba(15, 23, 42, 0.08)` | `rgba(255, 255, 255, 0.09)` | Card hairlines, section dividers, header/footer rules |
+| `--border-strong` | `rgba(15, 23, 42, 0.16)` | `rgba(255, 255, 255, 0.18)` | Inputs, outlined buttons, active borders |
+| `--border-interactive` | `rgba(15, 42, 107, 0.40)` | `rgba(96, 165, 250, 0.48)` | Card hover border, focused input border |
 | **Typography** | | | |
-| `--text-primary` | `#0D2765` | `#F0F4FC` | Headings, prices, primary labels (**13.9:1** / **16.2:1** AAA) |
-| `--text-secondary` | `#3D527A` | `#B4C2DC` | Body copy, descriptions, nav links (**7.9:1** / **9.5:1** AAA) |
-| `--text-muted` | `#4F6285` | `#8294B4` | Captions, metadata, placeholders (**5.3:1** on `#F2F5FC` / **4.7–5.4:1** Dark AA) |
-| `--text-inverse` | `#FFFFFF` | `#0D2765` | Text on opposite-polarity surfaces |
+| `--text-primary` | `#0F172A` | `#F4F6FA` | Neutral graphite / off-white headings & prices (**17.85:1** / **17.03:1** AAA) |
+| `--text-secondary` | `#475569` | `#A1ABB8` | Body copy, descriptions, nav links (**7.58:1** / **7.93:1** AAA) |
+| `--text-muted` | `#64748B` | `#7C8798` | Captions, metadata, placeholders (**4.55–4.76:1** / **5.07:1** AA) |
+| `--text-inverse` | `#FFFFFF` | `#0F172A` | Text on opposite-polarity surfaces |
 | **Interactive Accents** | | | |
-| `--accent-primary` | `#0A7A90` | `#22B5CD` | **Primary CTA**, active tabs, links (**5.0:1** white / **7.3:1** `#061420` AAA) |
-| `--accent-hover` | `#086274` | `#38C6DD` | Primary CTA hover |
-| `--accent-text-on` | `#FFFFFF` | `#061420` | Ink placed on `--accent-primary` fills |
-| `--accent-soft` | `rgba(10, 122, 144, 0.10)` | `rgba(34, 181, 205, 0.14)` | Soft accent pill & icon-well fill |
-| `--brand-action` | `#0D2765` | `#2F56D0` | Secondary solid brand button & Sale pill (**13.9:1** / **5.9:1** AA+) |
-| `--brand-action-hover` | `#1C3DAA` | `#3F66E0` | Secondary brand button hover |
-| `--brand-logo-accent` | `#0A7A90` | `#22B5CD` | Logo "Market" wordmark (**5.0:1** Light / **6.95:1** Dark AA+) |
-| `--brand-icon-accent` | `#1A9FB8` | `#22B5CD` | Decorative/UI icons (`MapPin`, upload icon) |
-| **Semantic Status** | | | |
-| `--status-success` | `#15803D` | `#34D399` | Success text/icon (**5.1:1** / **10.2:1**) |
+| `--accent-primary` | `#0F2A6B` | `#60A5FA` | Active tabs, links, Admin indicators (**13.43:1** / **7.25:1** AAA) |
+| `--accent-hover` | `#1B3F9E` | `#93C5FD` | Accent hover |
+| `--accent-text-on` | `#FFFFFF` | `#090B10` | Ink placed on `--accent-primary` fills |
+| `--accent-soft` | `rgba(15, 42, 107, 0.08)` | `rgba(96, 165, 250, 0.14)` | Soft accent pill & icon-well fill |
+| `--brand-action` | `#0F2A6B` | `#2563EB` | Unified solid primary CTA buttons (**13.43:1** / **5.17:1** AA+ white) |
+| `--brand-action-hover` | `#1B3F9E` | `#3B82F6` | Primary CTA hover |
+| `--brand-logo-accent` | `#0A7A90` | `#22B5CD` | Logo "Market" wordmark (**5.00:1** / **7.51:1** AA+) |
+| `--brand-icon-accent` | `#0A7A90` | `#22B5CD` | Decorative/UI icons (`MapPin`, etc.) |
+| **Semantic Status & Photo Badges** | | | |
+| `--status-success` | `#15803D` | `#34D399` | Success text/icon |
 | `--status-success-bg` | `rgba(21, 128, 61, 0.10)` | `rgba(52, 211, 153, 0.14)` | Success banner/badge fill |
-| `--status-verified` | `#0A7A90` | `#22B5CD` | Verified student badge (**5.0:1** / **6.95:1**) |
-| `--status-warning` | `#B45309` | `#FFC433` | Warning text/icon (**5.02:1** / **11.8:1**) |
-| `--status-warning-solid` | `#FFB703` | `#FFB703` | Demo / Reserved badge fill (always `#0D2765` text = **8.05:1+**) |
-| `--status-warning-bg` | `rgba(255, 183, 3, 0.18)` | `rgba(255, 183, 3, 0.15)` | Warning/Reserved notice banner fill |
-| `--status-danger` | `#B91C1C` | `#F87171` | Error text on light/tinted bg (**5.4:1**+ / **7.0:1** Dark) |
-| `--status-danger-solid` | `#CE3336` | `#DC3B3E` | Filled danger button / unread counter (**5.05:1** / **4.6:1** white) |
-| `--status-danger-hover` | `#B1272A` | `#C42E31` | Danger button hover |
-| `--status-danger-bg` | `rgba(206, 51, 54, 0.10)` | `rgba(248, 113, 113, 0.14)` | Error banner/icon-well fill |
-| `--status-rent` | `#6B4ADD` | `#A78BFA` | Rent/Admin accent (**5.77:1** / **6.8:1**) |
-| `--status-rent-solid` | `#6B4ADD` | `#7C5CEB` | Filled Rent pill (**5.77:1** / **4.7:1** white) |
-| `--status-rent-bg` | `rgba(107, 74, 221, 0.10)` | `rgba(167, 139, 250, 0.15)` | Rent/Admin soft badge & Tech icon well |
+| `--status-verified` | `#0A7A90` | `#2DD4BF` | Verified student badge (**5.00:1** / **9.90:1**) |
+| `--status-verified-bg` | `rgba(10, 122, 144, 0.10)` | `rgba(45, 212, 191, 0.14)` | Verified student badge fill |
+| `--status-warning` | `#92400E` | `#FCD34D` | Warning text/icon (**6.37–6.69:1** / **10.68:1**) |
+| `--status-warning-bg` | `rgba(245, 158, 11, 0.12)` | `rgba(245, 158, 11, 0.14)` | Warning/Reserved notice banner fill |
+| `--status-danger` | `#B91C1C` | `#F87171` | Error text on light/tinted bg |
+| `--status-danger-solid` | `#DC2626` | `#DC2626` | Filled danger button / unread counter (**4.83:1** white) |
+| `--status-danger-hover` | `#B91C1C` | `#B91C1C` | Danger button hover (**6.47:1** white) |
+| `--status-danger-bg` | `rgba(220, 38, 38, 0.10)` | `rgba(248, 113, 113, 0.14)` | Error banner/icon-well fill |
+| `--status-rent` | `#5B43D6` | `#A78BFA` | **Rent only** accent (**6.52:1** white) |
+| `--status-rent-solid` | `rgba(91, 67, 214, 0.92)` | `rgba(109, 74, 221, 0.90)` | Photo-overlay Rent pill |
+| `--status-rent-bg` | `rgba(91, 67, 214, 0.10)` | `rgba(167, 139, 250, 0.15)` | Rent soft badge fill |
+| `--badge-sale-bg` | `rgba(15, 23, 42, 0.84)` | `rgba(15, 23, 42, 0.82)` | Frosted photo-overlay Sale pill |
+| `--badge-demo-bg` | `rgba(254, 243, 199, 0.94)` | `rgba(46, 38, 20, 0.92)` | Soft Demo / Reserved pill (`#92400E` / `#FCD34D` ink) |
 | **Elevation & Focus** | | | |
-| `--shadow-xs` | `0 1px 2px rgba(13, 39, 101, 0.05)` | `0 1px 2px rgba(0, 0, 0, 0.35)` | Subtle default card, button, input resting state |
-| `--shadow-sm` | `0 4px 12px -4px rgba(13, 39, 101, 0.08)` | `0 4px 14px -4px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(148, 175, 224, 0.08)` | Hovered card, search bar, segmented active pill |
-| `--shadow-lg` | `0 16px 36px -10px rgba(13, 39, 101, 0.16)` | `0 20px 44px -10px rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(148, 175, 224, 0.16)` | Modals, dropdowns, toasts, drawers |
-| `--focus-ring` | `#0A7A90` | `#38C6DD` | `:focus-visible` outline (`3px solid`, `2px` offset — **4.6:1**+ Light) |
-| `--focus-ring-soft` | `rgba(10, 122, 144, 0.22)` | `rgba(56, 198, 221, 0.30)` | Input focus halo (`0 0 0 3px`) |
+| `--shadow-xs` | `0 1px 2px rgba(15, 23, 42, 0.05)` | `inset 0 1px 0 rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.42)` | Subtle card elevation + dark-mode micro-highlight |
+| `--shadow-sm` | `0 4px 12px -4px rgba(15, 23, 42, 0.08)` | `inset 0 1px 0 rgba(255,255,255,0.07), 0 4px 14px -4px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06)` | Hovered card, search bar |
+| `--shadow-lg` | `0 16px 36px -10px rgba(15, 23, 42, 0.14)` | `inset 0 1px 0 rgba(255,255,255,0.09), 0 20px 44px -10px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.12)` | Modals, dropdowns, toasts, drawers |
+| `--focus-ring` | `#0F2A6B` | `#60A5FA` | `:focus-visible` outline (`3px solid`, `2px` offset) |
+| `--focus-ring-soft` | `rgba(15, 42, 107, 0.20)` | `rgba(96, 165, 250, 0.28)` | Input focus halo (`0 0 0 3px`) |
+
+> **Deterministic Avatars (`.um-avatar-0..3`):** Name-hashed soft muted tones (Slate, Teal, Indigo, Amber) with guaranteed AA/AAA contrast in both Light and Dark themes.
+> **Hero Ambient Depth (`.um-hero-ambient`):** Subtle 5–9% radial ambient glow behind the Hero headline for tactile depth without visual clutter.
 
 ### Tailwind v4 Integration (`src/index.css`)
 ```css

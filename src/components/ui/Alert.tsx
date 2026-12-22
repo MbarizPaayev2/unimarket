@@ -16,7 +16,7 @@ const TONE_MAP: Record<AlertTone, { classes: string; icon: typeof Info; role: 's
     role: 'status',
   },
   warning: {
-    classes: 'bg-[var(--status-warning-bg)] border-[var(--status-warning)]/35 text-[var(--text-primary)]',
+    classes: 'bg-[var(--status-warning-bg)] border-[var(--status-warning)]/35 text-[var(--status-warning)]',
     icon: AlertTriangle,
     role: 'status',
   },
