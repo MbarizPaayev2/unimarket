@@ -44,7 +44,7 @@ function UniversityLogoItem({
       tabIndex={decorative ? -1 : undefined}
       title={uni.name}
       aria-label={decorative ? undefined : uni.name}
-      className="group inline-flex items-center gap-3 px-2 py-1.5 rounded-xl shrink-0 whitespace-nowrap select-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
+      className="group inline-flex items-center gap-3 px-2 py-1.5 rounded-xl shrink-0 whitespace-nowrap select-none text-[var(--text-primary)] opacity-90 hover:opacity-100 hover:text-[var(--accent-primary)] transition-all duration-200"
     >
       {logoSrc && !failed ? (
         <img
@@ -59,11 +59,11 @@ function UniversityLogoItem({
         />
       ) : (
         <GraduationCap
-          className="w-6 h-6 sm:w-7 sm:h-7 opacity-60 group-hover:opacity-100 group-hover:text-[var(--accent-primary)] transition-all duration-200 shrink-0"
+          className="w-6 h-6 sm:w-7 sm:h-7 text-[var(--accent-primary)] opacity-85 group-hover:opacity-100 transition-opacity duration-200 shrink-0"
           aria-hidden="true"
         />
       )}
-      <span className="font-heading font-bold text-base sm:text-lg tracking-tight opacity-75 group-hover:opacity-100 transition-opacity duration-200">
+      <span className="font-heading font-bold text-base sm:text-lg tracking-tight">
         {uni.short_name}
       </span>
     </Link>

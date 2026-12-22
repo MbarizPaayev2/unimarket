@@ -186,31 +186,29 @@ select option {
 }
 
 .um-uni-logo {
-  filter: grayscale(100%) contrast(1.06);
-  opacity: 0.72;
-  transition: filter 200ms ease, opacity 200ms ease, transform 200ms ease;
+  opacity: 0.94;
+  transition: opacity 200ms ease, transform 200ms ease;
 }
 
 .group:hover .um-uni-logo,
 .group:focus-visible .um-uni-logo {
-  filter: grayscale(0%) contrast(1);
   opacity: 1;
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 [data-theme="dark"] .um-uni-logo,
 .dark .um-uni-logo {
-  filter: grayscale(100%) brightness(1.4) contrast(1.08) drop-shadow(0 0 1px rgba(240, 244, 252, 0.5));
-  opacity: 0.78;
+  filter: brightness(1.08) drop-shadow(0 0 1px rgba(240, 244, 252, 0.45));
+  opacity: 0.95;
 }
 
 [data-theme="dark"] .group:hover .um-uni-logo,
 [data-theme="dark"] .group:focus-visible .um-uni-logo,
 .dark .group:hover .um-uni-logo,
 .dark .group:focus-visible .um-uni-logo {
-  filter: brightness(1.1) drop-shadow(0 0 2px rgba(240, 244, 252, 0.32));
+  filter: brightness(1.14) drop-shadow(0 0 2px rgba(240, 244, 252, 0.55));
   opacity: 1;
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 @media (prefers-reduced-motion: reduce) {
