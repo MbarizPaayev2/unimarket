@@ -15,6 +15,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -42,6 +43,13 @@ ALLOWED_MIME: dict[str, str] = {
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_LISTING_IMAGES = 5
 UNIVERSITY_EMAIL_REQUIRED_CODE = "UNIVERSITY_EMAIL_REQUIRED"
+TOKEN_SECRET = (
+    os.environ.get("UNIMARKET_SECRET")
+    or hashlib.sha256(f"unimarket-v1:{os.environ.get('VERCEL_PROJECT_ID', 'local-dev')}".encode("utf-8")).digest()
+)
+if isinstance(TOKEN_SECRET, str):
+    TOKEN_SECRET = TOKEN_SECRET.encode("utf-8")
+SESSION_TTL_SECONDS = 7 * 24 * 3600
 
 GENERIC_EMAIL_DOMAINS = {
     "gmail.com",
@@ -179,6 +187,42 @@ def extract_email_domain(raw_email: Any) -> str | None:
     if not is_valid_domain_format(domain):
         return None
     return domain
+
+
+def make_session_token(user_id: str, email: str) -> str:
+    if not IS_VERCEL:
+        return secrets.token_hex(32)
+    payload = json.dumps(
+        {"uid": user_id, "email": email, "exp": int(time.time()) + SESSION_TTL_SECONDS},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    b64 = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    sig = hmac.new(TOKEN_SECRET, b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"um.{b64}.{sig}"
+
+
+def verify_signed_token(token: str) -> dict[str, Any] | None:
+    if not token.startswith("um."):
+        return None
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    _, b64, sig = parts
+    expected = hmac.new(TOKEN_SECRET, b64.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        padded = b64 + "=" * (-len(b64) % 4)
+        data = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+        if int(data.get("exp", 0)) < int(time.time()):
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def stable_id(prefix: str, key: str) -> str:
+    return f"{prefix}-{hashlib.sha1(key.encode('utf-8')).hexdigest()[:12]}"
 
 
 def api_error(status: int, message: str, code: str | None = None) -> JSONResponse:
@@ -341,14 +385,14 @@ def init_db() -> None:
 
     ts = now_iso()
 
-    # Seed all 44 official Azerbaijan universities (empty email_domains)
+    # Seed all 44 official Azerbaijan universities (deterministic IDs, empty email_domains)
     for name, short_name, city in OFFICIAL_UNIVERSITIES:
         db.execute(
             "INSERT OR IGNORE INTO universities (id, name, short_name, city, email_domains, is_active, created_at) VALUES (?, ?, ?, ?, '[]', 1, ?)",
-            (uid(), name, short_name, city, ts),
+            (stable_id("uni", short_name), name, short_name, city, ts),
         )
 
-    # Seed 4 categories
+    # Seed 4 categories (deterministic IDs)
     for name_az, name_en, slug, icon in [
         ("Kitablar", "Books", "books", "book-open"),
         ("Texnika", "Tech", "tech", "laptop"),
@@ -357,14 +401,14 @@ def init_db() -> None:
     ]:
         db.execute(
             "INSERT OR IGNORE INTO categories (id, name_az, name_en, slug, icon) VALUES (?, ?, ?, ?, ?)",
-            (uid(), name_az, name_en, slug, icon),
+            (stable_id("cat", slug), name_az, name_en, slug, icon),
         )
 
-    # Seed default Admin account
+    # Seed default Admin account (deterministic ID for serverless consistency)
     admin_email = "admin@unimarket.local"
     if not db.execute("SELECT id FROM auth_users WHERE email = ?", (admin_email,)).fetchone():
         adnsu = db.execute("SELECT id FROM universities WHERE short_name = 'ADNSU'").fetchone()
-        admin_id = uid()
+        admin_id = "seed-admin"
         db.execute(
             "INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, created_at) VALUES (?, ?, ?, ?, ?)",
             (admin_id, admin_email, hash_password("Admin123!"), ts, ts),
@@ -374,11 +418,11 @@ def init_db() -> None:
             (admin_id, adnsu["id"] if adnsu else None, ts),
         )
 
-    # Seed default verified Student account
+    # Seed default verified Student account (deterministic ID for serverless consistency)
     student_email = "student@unimarket.local"
     if not db.execute("SELECT id FROM auth_users WHERE email = ?", (student_email,)).fetchone():
         bdu = db.execute("SELECT id FROM universities WHERE short_name = 'BDU'").fetchone()
-        student_id = uid()
+        student_id = "seed-student"
         db.execute(
             "INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, created_at) VALUES (?, ?, ?, ?, ?)",
             (student_id, student_email, hash_password("Student123!"), ts, ts),
@@ -587,6 +631,18 @@ def get_auth_user(request: Request, allow_query_token: bool = False) -> dict[str
         """,
         (token,),
     ).fetchone()
+    if not row and IS_VERCEL:
+        claims = verify_signed_token(token)
+        if claims and claims.get("email"):
+            row = db.execute(
+                """
+                SELECT p.*, a.email, a.email_confirmed_at
+                FROM auth_users a
+                JOIN profiles p ON p.id = a.id
+                WHERE lower(a.email) = ?
+                """,
+                (str(claims["email"]).lower(),),
+            ).fetchone()
     if not row:
         return None
     return {
@@ -781,7 +837,7 @@ async def signup(request: Request):
 
     user_id = uid()
     confirm_token = secrets.token_hex(24)
-    session_token = secrets.token_hex(32)
+    session_token = make_session_token(user_id, email)
     ts = now_iso()
 
     db.execute(
@@ -838,7 +894,7 @@ async def login(request: Request):
     row = db.execute("SELECT * FROM auth_users WHERE lower(email) = ?", (email,)).fetchone()
     if not row or not verify_password(password, row["password_hash"]):
         return api_error(401, "Invalid email or password.")
-    session_token = secrets.token_hex(32)
+    session_token = make_session_token(row["id"], row["email"])
     db.execute(
         "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
         (session_token, row["id"], now_iso()),
