@@ -4,23 +4,33 @@ import { spawn } from 'node:child_process';
 const TEST_PORT = 8801;
 const BASE = `http://127.0.0.1:${TEST_PORT}`;
 
-const server = spawn(process.execPath, ['server/local-backend.mjs'], {
-  env: { ...process.env, LOCAL_API_PORT: String(TEST_PORT) },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
+const pyCmd = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+const server = spawn(
+  pyCmd,
+  ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', String(TEST_PORT)],
+  { stdio: ['ignore', 'pipe', 'pipe'] }
+);
 
 await new Promise((resolve, reject) => {
-  const timeout = setTimeout(() => reject(new Error('Server start timeout')), 6000);
-  server.stdout.on('data', (d) => {
-    if (String(d).includes('running at')) {
-      clearTimeout(timeout);
-      resolve();
-    }
-  });
+  const deadline = Date.now() + 10000;
+  let exited = false;
   server.on('exit', (code) => {
-    clearTimeout(timeout);
+    exited = true;
     reject(new Error(`Server exited early with code ${code}`));
   });
+  const poll = async () => {
+    while (!exited && Date.now() < deadline) {
+      try {
+        const res = await fetch(`${BASE}/api/health`);
+        if (res.ok) return resolve();
+      } catch {
+        // retry
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (!exited) reject(new Error('Server start timeout'));
+  };
+  void poll();
 });
 
 async function api(urlPath, { method = 'GET', token, body } = {}) {

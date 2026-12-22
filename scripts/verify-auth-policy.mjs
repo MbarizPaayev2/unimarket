@@ -86,7 +86,36 @@ console.log('=== PART 2: Live Local Backend Auth Policy Acceptance Tests ===');
 
 const TEST_PORT = 8805;
 const BASE = `http://127.0.0.1:${TEST_PORT}`;
-const DB_PATH = path.resolve(process.cwd(), 'server', 'data', 'unimarket.db');
+const DB_PATH = path.resolve(process.cwd(), 'backend', 'data', 'unimarket.db');
+const pyCmd = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+
+const server = spawn(
+  pyCmd,
+  ['-m', 'uvicorn', 'backend.app:app', '--host', '127.0.0.1', '--port', String(TEST_PORT)],
+  { stdio: ['ignore', 'pipe', 'pipe'] }
+);
+
+await new Promise((resolve, reject) => {
+  const deadline = Date.now() + 10000;
+  let exited = false;
+  server.on('exit', (code) => {
+    exited = true;
+    reject(new Error(`Server exited early with code ${code}`));
+  });
+  const poll = async () => {
+    while (!exited && Date.now() < deadline) {
+      try {
+        const res = await fetch(`${BASE}/api/health`);
+        if (res.ok) return resolve();
+      } catch {
+        // retry
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (!exited) reject(new Error('Server start timeout'));
+  };
+  void poll();
+});
 
 const dbBefore = new DatabaseSync(DB_PATH);
 const existingEmailsBefore = dbBefore
@@ -94,25 +123,6 @@ const existingEmailsBefore = dbBefore
   .all()
   .map((r) => r.email);
 dbBefore.close();
-
-const server = spawn(process.execPath, ['server/local-backend.mjs'], {
-  env: { ...process.env, LOCAL_API_PORT: String(TEST_PORT) },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-
-await new Promise((resolve, reject) => {
-  const timeout = setTimeout(() => reject(new Error('Server start timeout')), 6000);
-  server.stdout.on('data', (d) => {
-    if (String(d).includes('running at')) {
-      clearTimeout(timeout);
-      resolve();
-    }
-  });
-  server.on('exit', (code) => {
-    clearTimeout(timeout);
-    reject(new Error(`Server exited early with code ${code}`));
-  });
-});
 
 async function api(urlPath, { method = 'GET', token, body } = {}) {
   const headers = {};
@@ -332,25 +342,17 @@ try {
   server.kill('SIGTERM');
 }
 
-console.log('=== PART 3: Supabase Enforcement Migration, Provider & Localization Checks ===');
+console.log('=== PART 3: Python FastAPI Auth Enforcement & Localization Checks ===');
 
-const mig006 = fs.readFileSync(
-  path.resolve(process.cwd(), 'supabase', 'migrations', '006_enforce_university_email_registration.sql'),
+const pyBackend = fs.readFileSync(
+  path.resolve(process.cwd(), 'backend', 'app.py'),
   'utf8'
 );
-assert.ok(mig006.includes('CREATE OR REPLACE FUNCTION public.validate_registration_email'), 'Migration 006 must define validate_registration_email');
-assert.ok(mig006.includes('CREATE OR REPLACE FUNCTION public.check_registration_email_domain'), 'Migration 006 must define check_registration_email_domain');
-assert.ok(mig006.includes('BEFORE INSERT ON auth.users'), 'Migration 006 must enforce BEFORE INSERT ON auth.users trigger');
-assert.ok(mig006.includes('CREATE OR REPLACE FUNCTION public.hook_before_user_created'), 'Migration 006 must define hook_before_user_created');
-assert.ok(mig006.includes('BEFORE INSERT OR UPDATE ON public.university_domains'), 'Migration 006 must prevent generic domains in university_domains');
-assert.ok(mig006.includes('Generic email providers cannot submit student verification requests'), 'Migration 006 must block verification requests for generic email providers');
-
-const sbProvider = fs.readFileSync(
-  path.resolve(process.cwd(), 'src', 'lib', 'api', 'supabaseProvider.ts'),
-  'utf8'
-);
-assert.ok(sbProvider.includes("rpc('check_registration_email_domain'"), 'supabaseProvider must call check_registration_email_domain RPC');
-assert.equal(sbProvider.includes('SERVICE_ROLE'), false, 'No service-role key reference allowed in browser code');
+assert.ok(pyBackend.includes('def validate_registration_email'), 'backend/app.py must define validate_registration_email');
+assert.ok(pyBackend.includes('GENERIC_EMAIL_DOMAINS'), 'backend/app.py must define GENERIC_EMAIL_DOMAINS');
+assert.ok(pyBackend.includes('UNIVERSITY_EMAIL_REQUIRED_CODE'), 'backend/app.py must enforce UNIVERSITY_EMAIL_REQUIRED');
+assert.ok(pyBackend.includes('Generic email providers cannot submit student verification requests'), 'backend/app.py must block verification requests for generic email providers');
+assert.ok(pyBackend.includes('Generic email providers cannot be approved as university domains'), 'backend/app.py must block generic domains in university_domains');
 
 const azFile = fs.readFileSync(path.resolve(process.cwd(), 'src', 'i18n', 'az.ts'), 'utf8');
 const enFile = fs.readFileSync(path.resolve(process.cwd(), 'src', 'i18n', 'en.ts'), 'utf8');
@@ -363,5 +365,5 @@ assert.ok(
   'en.ts must contain exact required English error message'
 );
 
-console.log('PASS: Supabase migration 006, provider guard, and AZ/EN policy copy verified.');
+console.log('PASS: Python FastAPI auth enforcement and AZ/EN policy copy verified.');
 console.log('\nALL AUTH POLICY SECURITY & ACCEPTANCE TESTS PASSED!');
