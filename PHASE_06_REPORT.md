@@ -1,8 +1,8 @@
 # UniMarket — Phase 06 Report
-## Final Security Audit, GitHub Integration, Vercel Preview Deployment & Production Gate
+## Final Security Audit, GitHub Integration, Vercel Preview & Production Deployment
 
-> **Production Gate Status:** `REQUIRES USER ACTION` (Waiting for explicit user approval before running `npx vercel --prod`)  
-> **Preview & CI Status:** `VERIFIED` (Static Preview without live Supabase per R3)  
+> **Production Deployment Status:** `VERIFIED` (Static Production Shell without live Supabase per R3; approved by user)  
+> **Live Supabase Status:** `NOT VERIFIED` / `REQUIRES USER ACTION` (Not connected yet per R3)  
 > **Design Direction:** Premium Minimalist Dual-Theme (Light Mode & Dark Mode)  
 > **Security Policy:** Hardened & Verified — University-Email-Only registration, RLS/auth guards, and zero hardcoded domains preserved
 
@@ -10,16 +10,16 @@
 
 ## 1. Executive Summary & Production Gate Status
 
-Phase 06 executed pre-deployment baseline checks (R1), final security auditing and local/client hardening fixes (R2), static-only Supabase migration verification (R3), clean GitHub initialization and green CI verification (R4), `/listings` `<select>` polish, responsive QA, and Vercel preview deployment with 13-route verification (R5), stopping cleanly at the explicit R6 production deployment gate.
+Phase 06 executed pre-deployment baseline checks (R1), final security auditing and local/client hardening fixes (R2), static-only Supabase migration verification (R3), clean GitHub initialization and green CI verification (R4), `/listings` `<select>` polish, responsive QA, and Vercel preview deployment with 13-route verification (R5), followed—after explicit user approval—by production deployment (`npx vercel --prod --yes`) and post-deployment verification including Lighthouse CLI measurements (R6/R7).
 
 | Area | Status | Summary |
 |---|---|---|
 | **R1 Pre-Deployment Baseline** | **`VERIFIED`** | `npm install`, `npm run build`, `npm run verify:e2e` (`9/9`), `verify-phase04.mjs` (`9/9`), `verify-auth-policy.mjs` (`23/23`), and `npm audit` (`0` vulnerabilities) passed before any Phase 06 edits. |
 | **R2 Security Audit & Hardening** | **`VERIFIED`** | `SEC-01`, `SEC-02`, `SEC-03`, `SEC-04`, `SEC-06`, and `SEC-07` fixed and verified via Gate 1 (`10/10` E2E + `23/23` auth policy + `npm audit` `0` vulns) and Gate 2; `SEC-05` documented as pre-go-live Supabase hardening (`NOT VERIFIED` live / `REQUIRES USER ACTION`). |
 | **R3 Supabase Scope (Static Only)** | **`VERIFIED`** (statically) / **`NOT VERIFIED`** (live) | Migrations `001`–`006` and `.env.example` verified statically. Live Supabase connection, migration execution, Auth Hook, initial admin bootstrap (`SEC-11`), Storage/Realtime, and official domain configuration remain **`NOT VERIFIED`** / **`REQUIRES USER ACTION`**. |
-| **R4 GitHub Integration & CI** | **`VERIFIED`** | `.gitignore` hardened, `package-lock.json` and `.github/workflows/ci.yml` verified, clean commit `d24d2d3dac686ae075873ec1d33a279601eb9c8c` pushed to `main` on `https://github.com/MbarizPaayev2/unimarket`, CI Run `51114245264` (`completed` / `success`). |
+| **R4 GitHub Integration & CI** | **`VERIFIED`** | `.gitignore` hardened, `package-lock.json` and `.github/workflows/ci.yml` verified; clean commits `d24d2d3dac686ae075873ec1d33a279601eb9c8c` (CI Run `51114245264`, `completed` / `success`) and `f74bcdc8733f55fca145c3870454a78ef127b0dc` (CI Run `51116240843`, `completed` / `success`) on `main` at `https://github.com/MbarizPaayev2/unimarket`. |
 | **R5 UX Polish & Vercel Preview** | **`VERIFIED`** | `/listings` sort `<select>` fixed (`16/16` Chrome+Edge checks; `40/40` `npm run dev` responsive checks). Vercel project `unimarket` (`prj_mRijDuiGRnl7SHbxaEInHsObahOh`) preview deployed (`https://unimarket-eopsl85vv-mbarizpaayev2s-projects.vercel.app`, public alias `https://unimarket-mu-ten.vercel.app`); `13/13` routes `200 OK` + `52/52` responsive checks + `0` console/SyntaxError errors in static preview mode. |
-| **R6 Production Deployment (`--prod`)** | **`BLOCKED` / `REQUIRES USER ACTION`** | `npx vercel --prod` has **not** been executed. Waiting for explicit user approval. Production route checks and Lighthouse/PageSpeed Web Vitals remain **`NOT VERIFIED`**. |
+| **R6/R7 Production Deployment (`npx vercel --prod --yes`)** | **`VERIFIED`** (Static Production Shell) | Deployed after explicit user approval to `https://unimarket-mu-ten.vercel.app` (`dpl_FKk5AevoecAhBqokpNQgZMn9T35F`). Verified `13/13` routes `200 OK` (direct nav + hard refresh), `52/52` responsive checks, Light/Dark & AZ/EN toggles, `0` console/network errors, and Lighthouse CLI (`90` Mobile / `96` Desktop Performance). Field CrUX `INP` and live Supabase flows remain **`NOT VERIFIED`**. |
 
 ---
 
@@ -114,10 +114,10 @@ Per user clarification, live Supabase is **not** connected yet (`"supabase qoşm
 |---|---|---|
 | `.gitignore` Hygiene | **`VERIFIED`** | Updated `.gitignore` to exclude `*.tsbuildinfo`, `.env`, `.env.local`, `.env.*` (with `!.env.example` keeping placeholder template tracked), `.vercel`, `graphify-out/`, `*.pem`, `*.key`, `*.p12`, `*.crt`, `*.db`, `*.db-shm`, `*.db-wal`, `*.sqlite*`, `.DS_Store`, `Thumbs.db` alongside existing `node_modules`, `dist`, `server/data`, `server/uploads`, `*.log`. |
 | `package-lock.json` & `.github/workflows/ci.yml` | **`VERIFIED`** | `package-lock.json` verified present; `.github/workflows/ci.yml` runs on `push` (`main`) and `pull_request` with Node `22`, `npm ci`, `npm run build`, `npm run verify:e2e`, `node scripts/verify-phase04.mjs`, and `node --experimental-strip-types scripts/verify-auth-policy.mjs`. |
-| Clean Git Commit & Push (`main`) | **`VERIFIED`** | Initialized Git cleanly on `main` without force-pushing; pushed clean commit **`d24d2d3dac686ae075873ec1d33a279601eb9c8c`** (`Phase 06: security hardening, UX polish, CI & deployment prep`) to `https://github.com/MbarizPaayev2/unimarket`. |
-| GitHub Actions CI Run | **`VERIFIED`** | Run **`51114245264`** (`https://github.com/MbarizPaayev2/unimarket/actions/runs/51114245264`) on `main` (`d24d2d3dac686ae075873ec1d33a279601eb9c8c`) completed with status **`completed`** and conclusion **`success`**. |
+| Clean Git Commit & Push (`main`) | **`VERIFIED`** | Initialized Git cleanly on `main` without force-pushing; pushed clean commit **`d24d2d3dac686ae075873ec1d33a279601eb9c8c`** (`Phase 06: security hardening, UX polish, CI & deployment prep`) and Phase 06 report commit **`f74bcdc8733f55fca145c3870454a78ef127b0dc`** to `https://github.com/MbarizPaayev2/unimarket`. |
+| GitHub Actions CI Runs | **`VERIFIED`** | Run **`51114245264`** (`d24d2d3dac686ae075873ec1d33a279601eb9c8c`) and Run **`51116240843`** (`f74bcdc8733f55fca145c3870454a78ef127b0dc`) on `main` both completed with status **`completed`** and conclusion **`success`**. |
 
-*(Note: After committing `PHASE_06_REPORT.md`, push cleanly to `origin main` so the final Phase 06 report is reflected on GitHub.)*
+*(Note: After committing this final `PHASE_06_REPORT.md` update, push cleanly to `origin main` so the post-production-deployment report is synced to GitHub.)*
 
 ---
 
@@ -171,26 +171,51 @@ Tested all **13 routes** against `https://unimarket-eopsl85vv-mbarizpaayev2s-pro
 
 ---
 
-## 7. R6 Production Deployment Gate, Post-Deployment Checks & Next Steps
+## 7. R6/R7 Production Deployment, Post-Deployment Checks & Next Steps
 
-### 7.1 Production Gate Status (`BLOCKED` / `REQUIRES USER ACTION`)
+### 7.1 Production Deployment Details (`VERIFIED` Static Production Shell)
 
-- **`npx vercel --prod` Execution:** **`BLOCKED` / `REQUIRES USER ACTION`** — Explicitly **NOT** executed, waiting for direct user approval after reviewing the preview URL, GitHub commit/CI, security audit, and preview QA results.
-- **Production Route Checks (`npx vercel --prod` live site):** **`NOT VERIFIED`** — Pending user approval to run `npx vercel --prod`.
-- **Lighthouse / PageSpeed Web Vitals (FCP, LCP, CLS, INP, Performance Score):** **`NOT VERIFIED`** — Not measured yet against a live production HTTPS deployment and intentionally not fabricated.
+Following explicit user approval (`"bəli"`), `npx vercel --prod --yes` was executed and verified:
 
-### 7.2 Required User Actions Checklist (`REQUIRES USER ACTION`)
+| Item | Status | Evidence |
+|---|---|---|
+| Production Approval & Command | **`VERIFIED`** | User approved production deployment; executed `npx vercel --prod --yes` (`Vercel CLI 69.7.0`, exited `0`). |
+| Public Production URL | **`VERIFIED`** | **`https://unimarket-mu-ten.vercel.app`** (`unimarket.vercel.app` remains occupied externally by an unrelated `UNI STORE` site). |
+| Deployment ID & URL | **`VERIFIED`** | `dpl_FKk5AevoecAhBqokpNQgZMn9T35F` (`https://unimarket-ji2vkcw9o-mbarizpaayev2s-projects.vercel.app`) |
+| Inspector URL | **`VERIFIED`** | `https://vercel.com/mbarizpaayev2s-projects/unimarket/FKk5AevoecAhBqokpNQgZMn9T35F` |
+| State / Target / Region | **`VERIFIED`** | `READY` / `target: production` / `las1` (Las Vegas, USA West, 2 cores, 8 GB); `npm run build` (`1,723` modules transformed in `7.64s`, total `60s`). |
+| Production Env Vars | **`VERIFIED`** | `npx vercel env ls` — none configured yet (static production shell without live Supabase per R3). |
 
-#### A. To Promote Current Static Preview to Production (`npx vercel --prod`)
-1. **`[REQUIRES USER ACTION]` Explicit User Approval:** Confirm whether to run `npx vercel --prod` now for the current static frontend build (noting `unimarket.vercel.app` is taken externally by an unrelated site, so production will serve on `https://unimarket-mu-ten.vercel.app` or a custom domain you attach).
-2. **`[NOT VERIFIED]` Post-Approval Production Verification:** Once approved and deployed via `npx vercel --prod`, verify production routes, console/network cleanliness, responsive viewports, and measure Lighthouse/PageSpeed Web Vitals.
+### 7.2 Live Production 13-Route & Responsive QA (`VERIFIED`)
 
-#### B. For Future Live Supabase Go-Live (R3 + R2 `SEC-05` & `SEC-11`)
+Verified against **`https://unimarket-mu-ten.vercel.app`** via HTTP `fetch` (`13/13 HTTP 200 OK`) and headless Chrome CDP (direct `Page.navigate` + hard `Page.reload({ ignoreCache: true })` across `375×812`, `390×844`, `768×1024`, and `1440×900`):
+
+- **13/13 Routes (`/` through `/privacy`):** **`VERIFIED`** — all 13 routes returned `200 OK` on direct navigation and hard refresh with proper rendered UI or graceful `<AccessGate>`/`<ErrorState>` fallbacks (zero blank screens).
+- **Responsive Overflow (`52/52` checks):** **`VERIFIED`** — `0 / 52` viewport overflow failures (`scrollWidth <= innerWidth`) across all 13 routes × 4 viewports.
+- **Light/Dark & AZ/EN Toggles:** **`VERIFIED`** — verified interactively across `/`, `/listings`, `/auth`, and `/about`.
+- **Runtime & Network Hygiene:** **`VERIFIED`** — `0` uncaught JS exceptions, `0` console errors, `0` failed network requests, `0` HTTP `>= 400` responses, and `0` raw `SyntaxError` occurrences.
+
+### 7.3 Lighthouse CLI & PageSpeed Insights Results (`VERIFIED` Lab / `NOT VERIFIED` Field CrUX INP)
+
+Measured directly against live HTTPS **`https://unimarket-mu-ten.vercel.app/`** using Lighthouse CLI (`v12.8.2`):
+
+| Strategy | Status | Performance | Accessibility | Best Practices | SEO | FCP | LCP | CLS | TBT | Speed Index |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Mobile** (default) | **`VERIFIED`** | **90** | **99** | **100** | **92** | `2.7 s` | `2.7 s` | `0.001` | `160 ms` | `2.7 s` |
+| **Desktop** (`--preset=desktop`) | **`VERIFIED`** | **96** | **99** | **100** | **92** | `0.8 s` | `0.8 s` | `0.101` | `0 ms` | `1.0 s` |
+
+- **Honest Measurement Notes:**
+  - `runtimeError` was `null` on both Mobile and Desktop Lighthouse runs.
+  - **PageSpeed Insights API (`www.googleapis.com/pagespeedonline/v5/runPagespeed`):** Returned **`HTTP 429`** (unauthenticated shared daily quota exceeded).
+  - **Field `INP` (`NOT VERIFIED`):** Lighthouse lab CLI reports `TBT` (Total Blocking Time: `160 ms` mobile, `0 ms` desktop) rather than field CrUX `INP`, so field `INP` remains **`NOT VERIFIED`**.
+
+### 7.4 Remaining Actions for Future Live Supabase Go-Live (`REQUIRES USER ACTION`)
+
 1. **`[REQUIRES USER ACTION]` Link Live Supabase & Run Migrations `001`–`006`:** Execute `supabase/migrations/001_schema.sql` through `006_enforce_university_email_registration.sql` in order in the target Supabase SQL Editor.
 2. **`[REQUIRES USER ACTION]` Harden `messages` Recipient `UPDATE` (`SEC-05`):** Restrict recipient `UPDATE` on `public.messages` solely to `read_at` (column-level `GRANT UPDATE (read_at)` or `BEFORE UPDATE` trigger locking immutable columns).
 3. **`[REQUIRES USER ACTION]` Initial Admin Bootstrap (`SEC-11`):** Seed at least one approved university domain in `public.university_domains` (or create the first admin using an approved domain) before promoting `profiles.role = 'admin', verification_status = 'verified'`.
 4. **`[REQUIRES USER ACTION]` Enable Auth Hook:** Configure **Supabase Dashboard → Authentication → Hooks → Before User Created** to invoke `public.hook_before_user_created`.
-5. **`[REQUIRES USER ACTION]` Add Official University Domains & Vercel Env Vars:** Enter official active university domains in `/admin` → **Domenlər**, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel project `unimarket` (`prj_mRijDuiGRnl7SHbxaEInHsObahOh`), configure Supabase Auth redirect URLs, and redeploy.
+5. **`[REQUIRES USER ACTION]` Add Official University Domains & Vercel Env Vars:** Enter official active university domains in `/admin` → **Domenlər**, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel project `unimarket` (`prj_mRijDuiGRnl7SHbxaEInHsObahOh`), configure Supabase Auth redirect URLs, and run a production redeploy (`npx vercel --prod`).
 
 ---
 
