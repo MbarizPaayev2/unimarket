@@ -503,6 +503,16 @@ def init_db() -> None:
             (stable_id("uni", short_name), name, short_name, city, ts),
         )
 
+    # Display exact official logo wordmarks for global universities (preserves deterministic IDs & FKs)
+    for seed_key, logo_name in (
+        ("Harvard", "HARVARD"),
+        ("Oxford", "UNIVERSITY OF OXFORD"),
+    ):
+        db.execute(
+            "UPDATE universities SET short_name = ? WHERE id = ? AND short_name != ?",
+            (logo_name, stable_id("uni", seed_key), logo_name),
+        )
+
     # Enable explicitly approved official domain for ADNSU / ASOIU (idempotent, preserves admin changes)
     adnsu_uni = db.execute("SELECT id FROM universities WHERE short_name = 'ADNSU'").fetchone()
     if adnsu_uni:
