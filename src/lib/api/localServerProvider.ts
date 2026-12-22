@@ -20,6 +20,12 @@ import type {
   VerificationRequest,
   VerificationStatus,
 } from './types';
+import {
+  getStaticDemoCategories,
+  getStaticDemoListing,
+  getStaticDemoUniversities,
+  listStaticDemoListings,
+} from './staticDemoFallback';
 
 const TOKEN_KEY = 'unimarket_local_token';
 
@@ -75,7 +81,11 @@ async function parseApiResponse<T>(res: Response, jsonErrorFallback: string): Pr
   }
 
   if (!isJson) {
-    throw createApiError('Backend API is not connected in this preview environment.', res.status);
+    throw createApiError(
+      'Backend API is not connected in this preview environment.',
+      res.status,
+      'PREVIEW_NO_BACKEND'
+    );
   }
 
   try {
@@ -96,15 +106,29 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return parseApiResponse<T>(res, `HTTP ${res.status}`);
 }
 
+function isPreviewNoBackendError(err: unknown): boolean {
+  return (err as { code?: string } | null)?.code === 'PREVIEW_NO_BACKEND';
+}
+
 export const localServerProvider: UniMarketApi = {
   mode: 'local',
 
-  getUniversities(includeInactive = false) {
-    return request<University[]>(`/api/universities${includeInactive ? '?all=1' : ''}`);
+  async getUniversities(includeInactive = false) {
+    try {
+      return await request<University[]>(`/api/universities${includeInactive ? '?all=1' : ''}`);
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) return getStaticDemoUniversities();
+      throw err;
+    }
   },
 
-  getCategories() {
-    return request<Category[]>('/api/categories');
+  async getCategories() {
+    try {
+      return await request<Category[]>('/api/categories');
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) return getStaticDemoCategories();
+      throw err;
+    }
   },
 
   async getSession() {
@@ -231,7 +255,7 @@ export const localServerProvider: UniMarketApi = {
     return data.url;
   },
 
-  listListings(filters: ListingFilters = {}) {
+  async listListings(filters: ListingFilters = {}) {
     const sp = new URLSearchParams();
     if (filters.q) sp.set('q', filters.q);
     if (filters.university_id) sp.set('university_id', filters.university_id);
@@ -243,7 +267,12 @@ export const localServerProvider: UniMarketApi = {
     if (filters.sort) sp.set('sort', filters.sort);
     if (filters.offset !== undefined) sp.set('offset', String(filters.offset));
     if (filters.limit !== undefined) sp.set('limit', String(filters.limit));
-    return request<{ items: Listing[]; total: number }>(`/api/listings?${sp.toString()}`);
+    try {
+      return await request<{ items: Listing[]; total: number }>(`/api/listings?${sp.toString()}`);
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) return listStaticDemoListings(filters);
+      throw err;
+    }
   },
 
   async getMyListings() {
@@ -251,8 +280,17 @@ export const localServerProvider: UniMarketApi = {
     return res.items;
   },
 
-  getListing(id) {
-    return request<Listing>(`/api/listings/${encodeURIComponent(id)}`);
+  async getListing(id) {
+    try {
+      return await request<Listing>(`/api/listings/${encodeURIComponent(id)}`);
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) {
+        const found = getStaticDemoListing(id);
+        if (found) return found;
+        throw createApiError('Listing not found', 404, 'NOT_FOUND');
+      }
+      throw err;
+    }
   },
 
   createListing(payload: ListingPayload) {
