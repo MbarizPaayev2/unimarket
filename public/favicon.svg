@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="UniMarket">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F2A6B" />
+      <stop offset="56%" stop-color="#0E5A8A" />
+      <stop offset="100%" stop-color="#0A8CA0" />
+    </linearGradient>
+    <linearGradient id="coin" x1="38" y1="11" x2="53" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD452" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <mask id="page-cut">
+      <rect width="64" height="64" fill="#FFFFFF" />
+      <circle cx="45" cy="18.5" r="11.25" fill="#000000" />
+    </mask>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+
+  <g mask="url(#page-cut)">
+    <path
+      fill="#FFFFFF"
+      d="M14 25.5 C20 25.5 25.5 27 29.75 30.2 L29.75 47.5 C25.5 44.5 20 43.2 14 43.2 C12.9 43.2 12 42.3 12 41.2 L12 27.5 C12 26.4 12.9 25.5 14 25.5 Z"
+    />
+    <path
+      fill="#E2F4F8"
+      d="M48 25.5 C42 25.5 36.5 27 32.25 30.2 L32.25 47.5 C36.5 44.5 42 43.2 48 43.2 C49.1 43.2 50 42.3 50 41.2 L50 27.5 C50 26.4 49.1 25.5 48 25.5 Z"
+    />
+  </g>
+
+  <circle cx="45" cy="18.5" r="8.5" fill="url(#coin)" />
+  <circle cx="45" cy="18.5" r="5.1" fill="none" stroke="#FFFBEB" stroke-opacity="0.58" stroke-width="1.5" />
+  <circle cx="42.6" cy="16" r="1.4" fill="#FFFBEB" fill-opacity="0.75" />
+</svg>
