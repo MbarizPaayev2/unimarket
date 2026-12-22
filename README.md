@@ -4,7 +4,7 @@
 
 A peer-to-peer campus marketplace for university students in Azerbaijan. Buy, sell, and rent textbooks, tech, and lecture notes safely within your campus community.
 
-- **Live Preview / Production:** [unimarket-mu-ten.vercel.app](https://unimarket-mu-ten.vercel.app) *(static frontend shell — connect Supabase for live data & auth)*
+- **Live Preview / Production:** [unimarket-az.vercel.app](https://unimarket-az.vercel.app) *(static frontend shell — connect Supabase for live data & auth)*
 - **Languages:** Azerbaijani (default) & English
 - **Themes:** Light & Dark (system preference aware)
 - **Contact:** `ask.unimarket@gmail.com`
