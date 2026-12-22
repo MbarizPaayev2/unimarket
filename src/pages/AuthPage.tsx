@@ -1,7 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail, RefreshCw } from 'lucide-react';
-import { api } from '../lib/api';
+import { Check, ChevronDown, GraduationCap, Mail, RefreshCw, Search, X } from 'lucide-react';
+import { api, type University } from '../lib/api';
+import { UNIVERSITY_LOGOS } from '../lib/universityLogos';
 import {
   isSafeRedirect,
   isUniversityEmailPolicyError,
@@ -16,8 +17,261 @@ import { Logo } from '../components/Logo';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { Input, Select } from '../components/ui/FormField';
-import { SearchField } from '../components/ui/SearchField';
+import { Input } from '../components/ui/FormField';
+
+function normalizeUniSearch(value: string): string {
+  return value
+    .toLocaleLowerCase('az')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i')
+    .replace(/ə/g, 'e')
+    .trim();
+}
+
+function UniBadgeIcon({ shortName }: { shortName: string }) {
+  const [failed, setFailed] = useState(false);
+  const src = UNIVERSITY_LOGOS[shortName];
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        width={20}
+        height={20}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+        className="w-5 h-5 object-contain shrink-0"
+      />
+    );
+  }
+  return <GraduationCap className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />;
+}
+
+interface UniversityComboboxProps {
+  universities: University[];
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+  label: string;
+  placeholder: string;
+  noMatchText: string;
+  loadingText: string;
+  clearLabel: string;
+}
+
+function UniversityCombobox({
+  universities,
+  value,
+  onChange,
+  disabled,
+  label,
+  placeholder,
+  noMatchText,
+  loadingText,
+  clearLabel,
+}: UniversityComboboxProps) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const selected = useMemo(
+    () => universities.find((u) => u.id === value) ?? null,
+    [universities, value]
+  );
+
+  const filtered = useMemo(() => {
+    const q = normalizeUniSearch(query);
+    if (!q) return universities;
+    return universities.filter((u) =>
+      normalizeUniSearch(`${u.short_name} ${u.name} ${u.city}`).includes(q)
+    );
+  }, [universities, query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setQuery('');
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  const selectUni = (uni: University) => {
+    onChange(uni.id);
+    setQuery('');
+    setOpen(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!open && (e.key === 'ArrowDown' || e.key === 'Enter')) {
+      e.preventDefault();
+      setOpen(true);
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+      setQuery('');
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => Math.min(prev + 1, Math.max(0, filtered.length - 1)));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => Math.max(prev - 1, 0));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = filtered[activeIndex];
+      if (target) selectUni(target);
+    }
+  };
+
+  const displayValue = open ? query : selected ? `${selected.short_name} — ${selected.name}` : '';
+
+  return (
+    <div ref={containerRef} className="relative space-y-1.5">
+      <label
+        htmlFor="auth-uni"
+        className="block text-sm font-medium text-[var(--text-primary)]"
+      >
+        {label}
+      </label>
+
+      <div
+        className={`flex items-center gap-2 h-11 px-3 rounded-xl bg-[var(--bg-surface)] border transition-shadow ${
+          open
+            ? 'border-[var(--focus-ring)] shadow-[0_0_0_3px_var(--focus-ring-soft)]'
+            : 'border-[var(--border-strong)] hover:border-[var(--border-interactive)]'
+        } ${disabled ? 'opacity-60 pointer-events-none' : ''}`}
+      >
+        {selected && !open ? (
+          <UniBadgeIcon shortName={selected.short_name} />
+        ) : (
+          <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" aria-hidden="true" />
+        )}
+
+        <input
+          ref={inputRef}
+          id="auth-uni"
+          type="text"
+          role="combobox"
+          aria-expanded={open}
+          aria-autocomplete="list"
+          aria-controls="auth-uni-listbox"
+          autoComplete="off"
+          disabled={disabled}
+          value={displayValue}
+          placeholder={disabled ? loadingText : placeholder}
+          onFocus={() => {
+            setOpen(true);
+            setQuery('');
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            if (!open) setOpen(true);
+          }}
+          onKeyDown={handleKeyDown}
+          className="flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none truncate"
+        />
+
+        {(selected || query) && (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            onClick={() => {
+              onChange('');
+              setQuery('');
+              setOpen(true);
+              inputRef.current?.focus();
+            }}
+            className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={label}
+          onClick={() => {
+            setOpen((prev) => !prev);
+            if (!open) inputRef.current?.focus();
+          }}
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-transform cursor-pointer shrink-0"
+        >
+          <ChevronDown
+            className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      {open && (
+        <ul
+          id="auth-uni-listbox"
+          role="listbox"
+          className="absolute left-0 right-0 top-full mt-1.5 z-50 max-h-60 overflow-y-auto rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] shadow-[var(--shadow-lg)] p-1.5 space-y-0.5"
+        >
+          {filtered.length === 0 ? (
+            <li className="px-3 py-3 text-sm text-[var(--text-muted)] text-center">
+              {noMatchText}
+            </li>
+          ) : (
+            filtered.map((u, idx) => {
+              const isSelected = u.id === value;
+              const isActive = idx === activeIndex;
+              return (
+                <li key={u.id} role="option" aria-selected={isSelected}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      selectUni(u);
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                        : isActive
+                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                          : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                    }`}
+                  >
+                    <UniBadgeIcon shortName={u.short_name} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold leading-tight truncate">
+                        {u.short_name}
+                      </span>
+                      <span className="block text-xs text-[var(--text-secondary)] truncate">
+                        {u.name} · {u.city}
+                      </span>
+                    </span>
+                    {isSelected && (
+                      <Check
+                        className="w-4 h-4 text-[var(--accent-primary)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </li>
+              );
+            })
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 type Mode = 'login' | 'signup' | 'reset' | 'reset-confirm' | 'confirm';
 
@@ -54,19 +308,7 @@ export function AuthPage() {
 
   const [firstName, setFirstName] = useState('');
   const [universityId, setUniversityId] = useState('');
-  const [uniQuery, setUniQuery] = useState('');
   const [email, setEmail] = useState('');
-
-  const filteredUniversities = useMemo(() => {
-    const q = uniQuery.trim().toLowerCase();
-    if (!q) return universities;
-    return universities.filter(
-      (u) =>
-        u.short_name.toLowerCase().includes(q) ||
-        u.name.toLowerCase().includes(q) ||
-        u.city.toLowerCase().includes(q)
-    );
-  }, [universities, uniQuery]);
   const [password, setPassword] = useState('');
   const [devConfirmToken, setDevConfirmToken] = useState<string | null>(null);
   const [devResetToken, setDevResetToken] = useState<string | null>(null);
@@ -277,34 +519,17 @@ export function AuthPage() {
                     onChange={(e) => setFirstName(e.target.value)}
                   />
                   <div className="space-y-2">
-                    {universities.length > 8 && (
-                      <SearchField
-                        id="auth-uni-search"
-                        variant="toolbar"
-                        value={uniQuery}
-                        onChange={setUniQuery}
-                        placeholder={t.auth.searchUniversity}
-                      />
-                    )}
-                    <Select
-                      id="auth-uni"
-                      label={t.auth.universityLabel}
+                    <UniversityCombobox
+                      universities={universities}
                       value={universityId}
+                      onChange={setUniversityId}
                       disabled={catalogLoading}
-                      onChange={(e) => setUniversityId(e.target.value)}
-                    >
-                      <option value="">
-                        {catalogLoading ? t.common.loading : t.auth.selectUniversity}
-                      </option>
-                      {filteredUniversities.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.short_name} — {u.name}
-                        </option>
-                      ))}
-                    </Select>
-                    {!catalogLoading && !catalogError && uniQuery.trim() && filteredUniversities.length === 0 && (
-                      <p className="text-xs text-[var(--text-muted)]">{t.auth.noUniversityMatch}</p>
-                    )}
+                      label={t.auth.universityLabel}
+                      placeholder={t.auth.searchUniversity}
+                      noMatchText={t.auth.noUniversityMatch}
+                      loadingText={t.common.loading}
+                      clearLabel={t.common.clear}
+                    />
                     {catalogError && (
                       <div className="flex items-center justify-between gap-2 text-xs text-[var(--status-danger)]">
                         <span>{t.auth.universitiesLoadError}</span>
