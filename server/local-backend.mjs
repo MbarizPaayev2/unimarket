@@ -293,27 +293,58 @@ function logDomainAudit({ domain_id, university_id, domain, action, actor_id, de
 }
 
 function seedIfNeeded() {
-  const uniCount = db.prepare('SELECT COUNT(*) AS c FROM universities').get().c;
-  if (uniCount === 0) {
-    const unis = [
-      ['Azərbaycan Dövlət Neft və Sənaye Universiteti', 'ADNSU', 'Bakı'],
-      ['Azərbaycan Dövlət İqtisad Universiteti', 'UNEC', 'Bakı'],
-      ['Bakı Dövlət Universiteti', 'BDU', 'Bakı'],
-      ['Azərbaycan Texniki Universiteti', 'AzTU', 'Bakı'],
-      ['Azərbaycan Tibb Universiteti', 'ATU', 'Bakı'],
-      ['Azərbaycan-Fransız Universiteti', 'UFAZ', 'Bakı'],
-      ['Azərbaycan Memarlıq və İnşaat Universiteti', 'AzMİU', 'Bakı'],
-      ['Bakı Mühəndislik Universiteti', 'BMU', 'Xırdalan'],
-      ['Milli Aviasiya Akademiyası', 'MAA', 'Bakı'],
-      ['Azərbaycan Universiteti', 'AU', 'Bakı'],
-    ];
-    const stmt = db.prepare(
-      'INSERT INTO universities (id, name, short_name, city, email_domains, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
-    );
-    const ts = nowIso();
-    for (const [name, short_name, city] of unis) {
-      stmt.run(uid(), name, short_name, city, '[]', ts);
-    }
+  const unis = [
+    ['Bakı Dövlət Universiteti', 'BDU', 'Bakı'],
+    ['Azərbaycan Dövlət Neft və Sənaye Universiteti', 'ADNSU', 'Bakı'],
+    ['Azərbaycan Dövlət İqtisad Universiteti', 'UNEC', 'Bakı'],
+    ['Azərbaycan Texniki Universiteti', 'AzTU', 'Bakı'],
+    ['Azərbaycan Memarlıq və İnşaat Universiteti', 'AzMİU', 'Bakı'],
+    ['Azərbaycan Tibb Universiteti', 'ATU', 'Bakı'],
+    ['Azərbaycan-Fransız Universiteti', 'UFAZ', 'Bakı'],
+    ['Bakı Mühəndislik Universiteti', 'BMU', 'Xırdalan'],
+    ['Milli Aviasiya Akademiyası', 'MAA', 'Bakı'],
+    ['Azərbaycan Universiteti', 'AU', 'Bakı'],
+    ['ADA Universiteti', 'ADA', 'Bakı'],
+    ['Bakı Ali Neft Məktəbi', 'BANM', 'Bakı'],
+    ['Azərbaycan Dövlət Pedaqoji Universiteti', 'ADPU', 'Bakı'],
+    ['Azərbaycan Dillər Universiteti', 'ADU', 'Bakı'],
+    ['Bakı Slavyan Universiteti', 'BSU', 'Bakı'],
+    ['Azərbaycan Dövlət Mədəniyyət və İncəsənət Universiteti', 'ADMİU', 'Bakı'],
+    ['Azərbaycan Dövlət Rəssamlıq Akademiyası', 'ADRA', 'Bakı'],
+    ['Üzeyir Hacıbəyli adına Bakı Musiqi Akademiyası', 'BMA', 'Bakı'],
+    ['Azərbaycan Milli Konservatoriyası', 'AMK', 'Bakı'],
+    ['Bakı Xoreoqrafiya Akademiyası', 'BXA', 'Bakı'],
+    ['Azərbaycan Respublikasının Prezidenti yanında Dövlət İdarəçilik Akademiyası', 'DİA', 'Bakı'],
+    ['Azərbaycan Dövlət Dəniz Akademiyası', 'ADDA', 'Bakı'],
+    ['Azərbaycan Turizm və Menecment Universiteti', 'ATMU', 'Bakı'],
+    ['Azərbaycan İdman Akademiyası', 'AİA', 'Bakı'],
+    ['Azərbaycan İlahiyyat İnstitutu', 'Aİİ', 'Bakı'],
+    ['Türkiyə-Azərbaycan Universiteti', 'TAU', 'Bakı'],
+    ['Qarabağ Universiteti', 'QU', 'Xankəndi'],
+    ['Sumqayıt Dövlət Universiteti', 'SDU', 'Sumqayıt'],
+    ['Gəncə Dövlət Universiteti', 'GDU', 'Gəncə'],
+    ['Azərbaycan Dövlət Aqrar Universiteti', 'ADAU', 'Gəncə'],
+    ['Azərbaycan Texnologiya Universiteti', 'UTECA', 'Gəncə'],
+    ['Mingəçevir Dövlət Universiteti', 'MDU', 'Mingəçevir'],
+    ['Lənkəran Dövlət Universiteti', 'LDU', 'Lənkəran'],
+    ['Naxçıvan Dövlət Universiteti', 'NDU', 'Naxçıvan'],
+    ['Naxçıvan Müəllimlər İnstitutu', 'NMİ', 'Naxçıvan'],
+    ['M.V.Lomonosov adına Moskva Dövlət Universitetinin Bakı filialı', 'MDU-Bakı', 'Bakı'],
+    ['İ.M.Seçenov adına Birinci Moskva Dövlət Tibb Universitetinin Bakı filialı', 'Seçenov-Bakı', 'Bakı'],
+    ['Xəzər Universiteti', 'XU', 'Bakı'],
+    ['Qərbi Kaspi Universiteti', 'QKU', 'Bakı'],
+    ['Odlar Yurdu Universiteti', 'OYU', 'Bakı'],
+    ['Bakı Avrasiya Universiteti', 'BAAU', 'Bakı'],
+    ['Azərbaycan Kooperasiya Universiteti', 'AKU', 'Bakı'],
+    ['Bakı Biznes Universiteti', 'BBU', 'Bakı'],
+    ['Azərbaycan Əmək və Sosial Münasibətlər Akademiyası', 'AƏSMA', 'Bakı'],
+  ];
+  const uniStmt = db.prepare(
+    'INSERT OR IGNORE INTO universities (id, name, short_name, city, email_domains, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
+  );
+  const uniTs = nowIso();
+  for (const [name, short_name, city] of unis) {
+    uniStmt.run(uid(), name, short_name, city, '[]', uniTs);
   }
 
   const catCount = db.prepare('SELECT COUNT(*) AS c FROM categories').get().c;

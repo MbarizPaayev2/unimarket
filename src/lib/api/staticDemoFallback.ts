@@ -4,16 +4,54 @@ import type { Category, Listing, ListingFilters, University } from './types';
 // Used strictly when no backend API is connected (e.g., static Vercel preview before Supabase setup).
 
 const UNIVERSITIES: University[] = [
+  // Core & Baku public universities
+  { id: 'uni-bdu', name: 'Bakı Dövlət Universiteti', short_name: 'BDU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-adnsu', name: 'Azərbaycan Dövlət Neft və Sənaye Universiteti', short_name: 'ADNSU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-unec', name: 'Azərbaycan Dövlət İqtisad Universiteti', short_name: 'UNEC', city: 'Bakı', email_domains: [], is_active: true },
-  { id: 'uni-bdu', name: 'Bakı Dövlət Universiteti', short_name: 'BDU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-aztu', name: 'Azərbaycan Texniki Universiteti', short_name: 'AzTU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-azmiu', name: 'Azərbaycan Memarlıq və İnşaat Universiteti', short_name: 'AzMİU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-atu', name: 'Azərbaycan Tibb Universiteti', short_name: 'ATU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-ufaz', name: 'Azərbaycan-Fransız Universiteti', short_name: 'UFAZ', city: 'Bakı', email_domains: [], is_active: true },
-  { id: 'uni-azmiu', name: 'Azərbaycan Memarlıq və İnşaat Universiteti', short_name: 'AzMİU', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-bmu', name: 'Bakı Mühəndislik Universiteti', short_name: 'BMU', city: 'Xırdalan', email_domains: [], is_active: true },
   { id: 'uni-maa', name: 'Milli Aviasiya Akademiyası', short_name: 'MAA', city: 'Bakı', email_domains: [], is_active: true },
   { id: 'uni-au', name: 'Azərbaycan Universiteti', short_name: 'AU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-ada', name: 'ADA Universiteti', short_name: 'ADA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-banm', name: 'Bakı Ali Neft Məktəbi', short_name: 'BANM', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-adpu', name: 'Azərbaycan Dövlət Pedaqoji Universiteti', short_name: 'ADPU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-adu', name: 'Azərbaycan Dillər Universiteti', short_name: 'ADU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-bsu', name: 'Bakı Slavyan Universiteti', short_name: 'BSU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-admiu', name: 'Azərbaycan Dövlət Mədəniyyət və İncəsənət Universiteti', short_name: 'ADMİU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-adra', name: 'Azərbaycan Dövlət Rəssamlıq Akademiyası', short_name: 'ADRA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-bma', name: 'Üzeyir Hacıbəyli adına Bakı Musiqi Akademiyası', short_name: 'BMA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-amk', name: 'Azərbaycan Milli Konservatoriyası', short_name: 'AMK', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-bxa', name: 'Bakı Xoreoqrafiya Akademiyası', short_name: 'BXA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-dia', name: 'Azərbaycan Respublikasının Prezidenti yanında Dövlət İdarəçilik Akademiyası', short_name: 'DİA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-adda', name: 'Azərbaycan Dövlət Dəniz Akademiyası', short_name: 'ADDA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-atmu', name: 'Azərbaycan Turizm və Menecment Universiteti', short_name: 'ATMU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-aia', name: 'Azərbaycan İdman Akademiyası', short_name: 'AİA', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-aii', name: 'Azərbaycan İlahiyyat İnstitutu', short_name: 'Aİİ', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-tau', name: 'Türkiyə-Azərbaycan Universiteti', short_name: 'TAU', city: 'Bakı', email_domains: [], is_active: true },
+  // Regional state universities
+  { id: 'uni-qu', name: 'Qarabağ Universiteti', short_name: 'QU', city: 'Xankəndi', email_domains: [], is_active: true },
+  { id: 'uni-sdu', name: 'Sumqayıt Dövlət Universiteti', short_name: 'SDU', city: 'Sumqayıt', email_domains: [], is_active: true },
+  { id: 'uni-gdu', name: 'Gəncə Dövlət Universiteti', short_name: 'GDU', city: 'Gəncə', email_domains: [], is_active: true },
+  { id: 'uni-adau', name: 'Azərbaycan Dövlət Aqrar Universiteti', short_name: 'ADAU', city: 'Gəncə', email_domains: [], is_active: true },
+  { id: 'uni-uteca', name: 'Azərbaycan Texnologiya Universiteti', short_name: 'UTECA', city: 'Gəncə', email_domains: [], is_active: true },
+  { id: 'uni-mdu', name: 'Mingəçevir Dövlət Universiteti', short_name: 'MDU', city: 'Mingəçevir', email_domains: [], is_active: true },
+  { id: 'uni-ldu', name: 'Lənkəran Dövlət Universiteti', short_name: 'LDU', city: 'Lənkəran', email_domains: [], is_active: true },
+  { id: 'uni-ndu', name: 'Naxçıvan Dövlət Universiteti', short_name: 'NDU', city: 'Naxçıvan', email_domains: [], is_active: true },
+  { id: 'uni-nmi', name: 'Naxçıvan Müəllimlər İnstitutu', short_name: 'NMİ', city: 'Naxçıvan', email_domains: [], is_active: true },
+  // Foreign university branches
+  { id: 'uni-mdu-baku', name: 'M.V.Lomonosov adına Moskva Dövlət Universitetinin Bakı filialı', short_name: 'MDU-Bakı', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-secenov-baku', name: 'İ.M.Seçenov adına Birinci Moskva Dövlət Tibb Universitetinin Bakı filialı', short_name: 'Seçenov-Bakı', city: 'Bakı', email_domains: [], is_active: true },
+  // Private universities
+  { id: 'uni-xu', name: 'Xəzər Universiteti', short_name: 'XU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-qku', name: 'Qərbi Kaspi Universiteti', short_name: 'QKU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-oyu', name: 'Odlar Yurdu Universiteti', short_name: 'OYU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-baau', name: 'Bakı Avrasiya Universiteti', short_name: 'BAAU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-aku', name: 'Azərbaycan Kooperasiya Universiteti', short_name: 'AKU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-bbu', name: 'Bakı Biznes Universiteti', short_name: 'BBU', city: 'Bakı', email_domains: [], is_active: true },
+  { id: 'uni-aesma', name: 'Azərbaycan Əmək və Sosial Münasibətlər Akademiyası', short_name: 'AƏSMA', city: 'Bakı', email_domains: [], is_active: true },
 ];
 
 const CATEGORIES: Category[] = [

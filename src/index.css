@@ -150,6 +150,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
 h1,
 h2,
 h3,

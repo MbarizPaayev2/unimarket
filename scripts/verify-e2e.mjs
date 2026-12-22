@@ -55,7 +55,7 @@ try {
   console.log('1. Anon visitor browses listings, filters by university, never sees emails...');
   const unis = await api('/api/universities');
   assert.equal(unis.status, 200);
-  assert.equal(unis.json.length, 10);
+  assert.equal(unis.json.length, 44);
   const bdu = unis.json.find((u) => u.short_name === 'BDU');
   assert.ok(bdu);
   const cats = await api('/api/categories');

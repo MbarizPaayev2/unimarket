@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { Mail, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
 import {
   isSafeRedirect,
@@ -17,13 +17,19 @@ import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input, Select } from '../components/ui/FormField';
+import { SearchField } from '../components/ui/SearchField';
 
 type Mode = 'login' | 'signup' | 'reset' | 'reset-confirm' | 'confirm';
 
 export function AuthPage() {
   const { t } = useLanguage();
   const { refreshSession } = useAuth();
-  const { universities } = useCatalog();
+  const {
+    universities,
+    loading: catalogLoading,
+    error: catalogError,
+    refresh: refreshCatalog,
+  } = useCatalog();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -48,7 +54,19 @@ export function AuthPage() {
 
   const [firstName, setFirstName] = useState('');
   const [universityId, setUniversityId] = useState('');
+  const [uniQuery, setUniQuery] = useState('');
   const [email, setEmail] = useState('');
+
+  const filteredUniversities = useMemo(() => {
+    const q = uniQuery.trim().toLowerCase();
+    if (!q) return universities;
+    return universities.filter(
+      (u) =>
+        u.short_name.toLowerCase().includes(q) ||
+        u.name.toLowerCase().includes(q) ||
+        u.city.toLowerCase().includes(q)
+    );
+  }, [universities, uniQuery]);
   const [password, setPassword] = useState('');
   const [devConfirmToken, setDevConfirmToken] = useState<string | null>(null);
   const [devResetToken, setDevResetToken] = useState<string | null>(null);
@@ -258,19 +276,49 @@ export function AuthPage() {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                   />
-                  <Select
-                    id="auth-uni"
-                    label={t.auth.universityLabel}
-                    value={universityId}
-                    onChange={(e) => setUniversityId(e.target.value)}
-                  >
-                    <option value="">{t.auth.selectUniversity}</option>
-                    {universities.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.short_name} — {u.name}
+                  <div className="space-y-2">
+                    {universities.length > 8 && (
+                      <SearchField
+                        id="auth-uni-search"
+                        variant="toolbar"
+                        value={uniQuery}
+                        onChange={setUniQuery}
+                        placeholder={t.auth.searchUniversity}
+                      />
+                    )}
+                    <Select
+                      id="auth-uni"
+                      label={t.auth.universityLabel}
+                      value={universityId}
+                      disabled={catalogLoading}
+                      onChange={(e) => setUniversityId(e.target.value)}
+                    >
+                      <option value="">
+                        {catalogLoading ? t.common.loading : t.auth.selectUniversity}
                       </option>
-                    ))}
-                  </Select>
+                      {filteredUniversities.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.short_name} — {u.name}
+                        </option>
+                      ))}
+                    </Select>
+                    {!catalogLoading && !catalogError && uniQuery.trim() && filteredUniversities.length === 0 && (
+                      <p className="text-xs text-[var(--text-muted)]">{t.auth.noUniversityMatch}</p>
+                    )}
+                    {catalogError && (
+                      <div className="flex items-center justify-between gap-2 text-xs text-[var(--status-danger)]">
+                        <span>{t.auth.universitiesLoadError}</span>
+                        <button
+                          type="button"
+                          onClick={() => void refreshCatalog(true)}
+                          className="inline-flex items-center gap-1 font-semibold underline cursor-pointer shrink-0"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                          {t.common.retry}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
 
