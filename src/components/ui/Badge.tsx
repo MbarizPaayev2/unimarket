@@ -18,7 +18,7 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
   rent: 'bg-[var(--status-rent-solid)] text-white',
   demo: 'bg-[var(--status-warning-solid)] text-[var(--brand-navy-ink)]',
   reserved: 'bg-[var(--status-warning-solid)] text-[var(--brand-navy-ink)]',
-  verified: 'bg-[var(--accent-soft)] text-[var(--status-verified)]',
+  verified: 'bg-[var(--status-verified-bg)] text-[var(--status-verified)]',
   success: 'bg-[var(--status-success-bg)] text-[var(--status-success)]',
   warning: 'bg-[var(--status-warning-bg)] text-[var(--status-warning)]',
   danger: 'bg-[var(--status-danger-bg)] text-[var(--status-danger)]',

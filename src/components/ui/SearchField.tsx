@@ -80,7 +80,7 @@ export function SearchField({
         <button
           type="submit"
           className={cn(
-            'rounded-full bg-[var(--accent-primary)] text-[var(--accent-text-on)] hover:bg-[var(--accent-hover)] font-semibold transition-colors shrink-0 cursor-pointer',
+            'rounded-full bg-[var(--brand-action)] text-white hover:bg-[var(--brand-action-hover)] font-semibold transition-colors shrink-0 cursor-pointer',
             variant === 'hero'
               ? 'px-4 sm:px-6 h-10 sm:h-11 text-sm'
               : 'px-3.5 h-8 text-xs'

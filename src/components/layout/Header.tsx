@@ -66,7 +66,7 @@ export function Header() {
                 </span>
               </Link>
             ) : (
-              <ButtonLink to="/auth" variant="brand" size="sm">
+              <ButtonLink to="/auth" variant="outline" size="sm">
                 {t.nav.login}
               </ButtonLink>
             )}

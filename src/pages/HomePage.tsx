@@ -125,7 +125,7 @@ export function HomePage() {
         {/* Clean Minimalist Hero — no gradient blobs, no duplicate logo */}
         <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 text-center">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--status-verified)] text-xs font-semibold mb-5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--status-verified-bg)] text-[var(--status-verified)] text-xs font-semibold mb-5">
               <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.home.heroBadge}</span>
             </div>
