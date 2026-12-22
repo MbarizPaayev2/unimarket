@@ -24,7 +24,9 @@ import {
   getStaticDemoCategories,
   getStaticDemoListing,
   getStaticDemoUniversities,
+  isStaticDemoToken,
   listStaticDemoListings,
+  staticDemoStore,
 } from './staticDemoFallback';
 
 const TOKEN_KEY = 'unimarket_local_token';
@@ -51,7 +53,11 @@ function isJsonContentType(res: Response): boolean {
   return contentType.toLowerCase().includes('application/json');
 }
 
-function createApiError(message: string, status?: number, code?: string): Error & { code?: string; status?: number } {
+function createApiError(
+  message: string,
+  status?: number,
+  code?: string
+): Error & { code?: string; status?: number } {
   const err = new Error(message) as Error & { code?: string; status?: number };
   if (status !== undefined) err.status = status;
   if (code) err.code = code;
@@ -61,8 +67,18 @@ function createApiError(message: string, status?: number, code?: string): Error 
 async function parseApiResponse<T>(res: Response, jsonErrorFallback: string): Promise<T> {
   const isJson = isJsonContentType(res);
 
+  // Any non-JSON response on /api/* (e.g. Vercel static HTML rewrite 200 or HTTP 405)
+  // means no backend API is attached to this static preview host.
+  if (!isJson && res.status !== 204 && res.headers.get('content-length') !== '0') {
+    throw createApiError(
+      'Backend API is not connected in this preview environment.',
+      res.status,
+      'PREVIEW_NO_BACKEND'
+    );
+  }
+
   if (!res.ok) {
-    let errMsg = isJson ? jsonErrorFallback : `Backend API unavailable (HTTP ${res.status})`;
+    let errMsg = jsonErrorFallback;
     let errCode: string | undefined;
     if (isJson) {
       try {
@@ -78,14 +94,6 @@ async function parseApiResponse<T>(res: Response, jsonErrorFallback: string): Pr
 
   if (res.status === 204 || res.headers.get('content-length') === '0') {
     return undefined as T;
-  }
-
-  if (!isJson) {
-    throw createApiError(
-      'Backend API is not connected in this preview environment.',
-      res.status,
-      'PREVIEW_NO_BACKEND'
-    );
   }
 
   try {
@@ -110,87 +118,134 @@ function isPreviewNoBackendError(err: unknown): boolean {
   return (err as { code?: string } | null)?.code === 'PREVIEW_NO_BACKEND';
 }
 
+async function withStaticFallback<T>(
+  remote: () => Promise<T>,
+  fallback: () => T | Promise<T>
+): Promise<T> {
+  if (isStaticDemoToken(getToken())) {
+    return fallback();
+  }
+  try {
+    return await remote();
+  } catch (err) {
+    if (isPreviewNoBackendError(err)) return fallback();
+    throw err;
+  }
+}
+
 export const localServerProvider: UniMarketApi = {
   mode: 'local',
 
-  async getUniversities(includeInactive = false) {
-    try {
-      return await request<University[]>(`/api/universities${includeInactive ? '?all=1' : ''}`);
-    } catch (err) {
-      if (isPreviewNoBackendError(err)) return getStaticDemoUniversities();
-      throw err;
-    }
+  getUniversities(includeInactive = false) {
+    return withStaticFallback(
+      () => request<University[]>(`/api/universities${includeInactive ? '?all=1' : ''}`),
+      () => getStaticDemoUniversities(includeInactive)
+    );
   },
 
-  async getCategories() {
-    try {
-      return await request<Category[]>('/api/categories');
-    } catch (err) {
-      if (isPreviewNoBackendError(err)) return getStaticDemoCategories();
-      throw err;
-    }
+  getCategories() {
+    return withStaticFallback(
+      () => request<Category[]>('/api/categories'),
+      () => getStaticDemoCategories()
+    );
   },
 
   async getSession() {
-    if (!getToken()) return null;
+    const token = getToken();
+    if (!token) return null;
+    if (isStaticDemoToken(token)) return staticDemoStore.getSession();
     try {
       return await request<AuthSession>('/api/auth/me');
-    } catch {
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) return staticDemoStore.getSession();
       setToken(null);
       return null;
     }
   },
 
   checkRegistrationEmail(email: string) {
-    return request<RegistrationEmailCheckResult>('/api/auth/check-email', {
-      method: 'POST',
-      body: JSON.stringify({ email }),
-    });
+    return withStaticFallback(
+      () =>
+        request<RegistrationEmailCheckResult>('/api/auth/check-email', {
+          method: 'POST',
+          body: JSON.stringify({ email }),
+        }),
+      () => staticDemoStore.checkRegistrationEmail(email)
+    );
   },
 
   async signup(params): Promise<SignupResult> {
-    const res = await request<{
-      token: string;
-      user: AuthSession['user'];
-      profile: Profile;
-      confirmation_token?: string;
-    }>('/api/auth/signup', {
-      method: 'POST',
-      body: JSON.stringify(params),
-    });
-    setToken(res.token);
-    return {
-      session: { user: res.user, profile: res.profile, unread_count: 0 },
-      confirmationRequired: true,
-      devConfirmationToken: res.confirmation_token,
-    };
+    try {
+      const res = await request<{
+        token: string;
+        user: AuthSession['user'];
+        profile: Profile;
+        confirmation_token?: string;
+      }>('/api/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify(params),
+      });
+      setToken(res.token);
+      return {
+        session: { user: res.user, profile: res.profile, unread_count: 0 },
+        confirmationRequired: true,
+        devConfirmationToken: res.confirmation_token,
+      };
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) {
+        const res = staticDemoStore.signup(params);
+        setToken(res.token);
+        return res.result;
+      }
+      throw err;
+    }
   },
 
   async confirmEmail(token: string) {
-    await request('/api/auth/confirm', {
-      method: 'POST',
-      body: JSON.stringify({ token }),
-    });
+    await withStaticFallback(
+      () =>
+        request('/api/auth/confirm', {
+          method: 'POST',
+          body: JSON.stringify({ token }),
+        }),
+      () => {
+        staticDemoStore.confirmEmail();
+      }
+    );
   },
 
   async login(email, password) {
-    const res = await request<{
-      token: string;
-      user: AuthSession['user'];
-      profile: Profile;
-    }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    setToken(res.token);
-    const me = await request<AuthSession>('/api/auth/me');
-    return me;
+    try {
+      const res = await request<{
+        token: string;
+        user: AuthSession['user'];
+        profile: Profile;
+      }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setToken(res.token);
+      return await request<AuthSession>('/api/auth/me');
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) {
+        const res = staticDemoStore.login(email, password);
+        setToken(res.token);
+        return res.session;
+      }
+      throw err;
+    }
   },
 
   async logout() {
+    if (isStaticDemoToken(getToken())) {
+      staticDemoStore.logout();
+      setToken(null);
+      return;
+    }
     try {
       await request('/api/auth/logout', { method: 'POST' });
     } finally {
+      staticDemoStore.logout();
       setToken(null);
     }
   },
@@ -211,51 +266,78 @@ export const localServerProvider: UniMarketApi = {
   },
 
   updateProfile(data) {
-    return request<Profile>('/api/profile', {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        request<Profile>('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify(data),
+        }),
+      () => staticDemoStore.updateProfile(data)
+    );
   },
 
   async deleteAccount() {
-    await request('/api/profile', { method: 'DELETE' });
+    await withStaticFallback(
+      () => request('/api/profile', { method: 'DELETE' }),
+      () => {
+        staticDemoStore.deleteAccount();
+      }
+    );
     setToken(null);
   },
 
   submitVerification(data) {
-    return request<{ status: VerificationStatus; method: 'email' | 'manual' }>('/api/verify', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        request<{ status: VerificationStatus; method: 'email' | 'manual' }>('/api/verify', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        }),
+      () => staticDemoStore.submitVerification(data)
+    );
   },
 
   checkEmailDomain() {
-    return request<DomainCheckResult>('/api/verify/check-domain');
+    return withStaticFallback(
+      () => request<DomainCheckResult>('/api/verify/check-domain'),
+      () => staticDemoStore.checkEmailDomain()
+    );
   },
 
   getLatestVerification() {
-    return request<VerificationRequest | null>('/api/verify/latest');
+    return withStaticFallback(
+      () => request<VerificationRequest | null>('/api/verify/latest'),
+      () => staticDemoStore.getLatestVerification()
+    );
   },
 
   async uploadImage(file, purpose) {
+    if (isStaticDemoToken(getToken())) {
+      return staticDemoStore.uploadImage(file);
+    }
     const token = getToken();
     const headers: Record<string, string> = {
       'Content-Type': file.type,
     };
     if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(`/api/uploads?purpose=${encodeURIComponent(purpose)}`, {
-      method: 'POST',
-      headers,
-      body: file,
-    });
-    const data = await parseApiResponse<{ url?: string }>(res, 'Upload failed');
-    if (!data?.url) {
-      throw createApiError('Backend API returned an invalid upload response.', res.status);
+    try {
+      const res = await fetch(`/api/uploads?purpose=${encodeURIComponent(purpose)}`, {
+        method: 'POST',
+        headers,
+        body: file,
+      });
+      const data = await parseApiResponse<{ url?: string }>(res, 'Upload failed');
+      if (!data?.url) {
+        throw createApiError('Backend API returned an invalid upload response.', res.status);
+      }
+      return data.url;
+    } catch (err) {
+      if (isPreviewNoBackendError(err)) return staticDemoStore.uploadImage(file);
+      throw err;
     }
-    return data.url;
   },
 
-  async listListings(filters: ListingFilters = {}) {
+  listListings(filters: ListingFilters = {}) {
     const sp = new URLSearchParams();
     if (filters.q) sp.set('q', filters.q);
     if (filters.university_id) sp.set('university_id', filters.university_id);
@@ -267,99 +349,145 @@ export const localServerProvider: UniMarketApi = {
     if (filters.sort) sp.set('sort', filters.sort);
     if (filters.offset !== undefined) sp.set('offset', String(filters.offset));
     if (filters.limit !== undefined) sp.set('limit', String(filters.limit));
-    try {
-      return await request<{ items: Listing[]; total: number }>(`/api/listings?${sp.toString()}`);
-    } catch (err) {
-      if (isPreviewNoBackendError(err)) return listStaticDemoListings(filters);
-      throw err;
-    }
+    return withStaticFallback(
+      () => request<{ items: Listing[]; total: number }>(`/api/listings?${sp.toString()}`),
+      () => listStaticDemoListings(filters)
+    );
   },
 
-  async getMyListings() {
-    const res = await request<{ items: Listing[] }>('/api/listings?mine=1&limit=50');
-    return res.items;
+  getMyListings() {
+    return withStaticFallback(
+      async () => (await request<{ items: Listing[] }>('/api/listings?mine=1&limit=50')).items,
+      () => staticDemoStore.getMyListings()
+    );
   },
 
-  async getListing(id) {
-    try {
-      return await request<Listing>(`/api/listings/${encodeURIComponent(id)}`);
-    } catch (err) {
-      if (isPreviewNoBackendError(err)) {
+  getListing(id) {
+    return withStaticFallback(
+      () => request<Listing>(`/api/listings/${encodeURIComponent(id)}`),
+      () => {
         const found = getStaticDemoListing(id);
         if (found) return found;
         throw createApiError('Listing not found', 404, 'NOT_FOUND');
       }
-      throw err;
-    }
+    );
   },
 
   createListing(payload: ListingPayload) {
-    return request<Listing>('/api/listings', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+    return withStaticFallback(
+      () =>
+        request<Listing>('/api/listings', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        }),
+      () => staticDemoStore.createListing(payload)
+    );
   },
 
   updateListing(id, payload) {
-    return request<Listing>(`/api/listings/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    });
+    return withStaticFallback(
+      () =>
+        request<Listing>(`/api/listings/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        }),
+      () => staticDemoStore.updateListing(id, payload)
+    );
   },
 
   async deleteListing(id) {
-    await request(`/api/listings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await withStaticFallback(
+      () => request(`/api/listings/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => {
+        staticDemoStore.deleteListing(id);
+      }
+    );
   },
 
   getFavoriteIds() {
-    return request<string[]>('/api/favorites/ids');
+    return withStaticFallback(
+      () => request<string[]>('/api/favorites/ids'),
+      () => staticDemoStore.getFavoriteIds()
+    );
   },
 
   getFavorites() {
-    return request<Listing[]>('/api/favorites');
+    return withStaticFallback(
+      () => request<Listing[]>('/api/favorites'),
+      () => staticDemoStore.getFavorites()
+    );
   },
 
   async addFavorite(listingId) {
-    await request(`/api/favorites/${encodeURIComponent(listingId)}`, { method: 'POST' });
+    await withStaticFallback(
+      () => request(`/api/favorites/${encodeURIComponent(listingId)}`, { method: 'POST' }),
+      () => {
+        staticDemoStore.addFavorite(listingId);
+      }
+    );
   },
 
   async removeFavorite(listingId) {
-    await request(`/api/favorites/${encodeURIComponent(listingId)}`, { method: 'DELETE' });
+    await withStaticFallback(
+      () => request(`/api/favorites/${encodeURIComponent(listingId)}`, { method: 'DELETE' }),
+      () => {
+        staticDemoStore.removeFavorite(listingId);
+      }
+    );
   },
 
   getConversations() {
-    return request<Conversation[]>('/api/conversations');
+    return withStaticFallback(
+      () => request<Conversation[]>('/api/conversations'),
+      () => staticDemoStore.getConversations()
+    );
   },
 
   startConversation(listingId) {
-    return request<Conversation>('/api/conversations', {
-      method: 'POST',
-      body: JSON.stringify({ listing_id: listingId }),
-    });
+    return withStaticFallback(
+      () =>
+        request<Conversation>('/api/conversations', {
+          method: 'POST',
+          body: JSON.stringify({ listing_id: listingId }),
+        }),
+      () => staticDemoStore.startConversation(listingId)
+    );
   },
 
   getMessages(conversationId) {
-    return request<Message[]>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`);
+    return withStaticFallback(
+      () => request<Message[]>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`),
+      () => staticDemoStore.getMessages(conversationId)
+    );
   },
 
   sendMessage(conversationId, body) {
-    return request<Message>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
-      method: 'POST',
-      body: JSON.stringify({ body }),
-    });
+    return withStaticFallback(
+      () =>
+        request<Message>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+          method: 'POST',
+          body: JSON.stringify({ body }),
+        }),
+      () => staticDemoStore.sendMessage(conversationId, body)
+    );
   },
 
-  async markConversationRead(conversationId) {
-    const res = await request<{ unread_count: number }>(
-      `/api/conversations/${encodeURIComponent(conversationId)}/read`,
-      { method: 'POST' }
+  markConversationRead(conversationId) {
+    return withStaticFallback(
+      async () =>
+        (
+          await request<{ unread_count: number }>(
+            `/api/conversations/${encodeURIComponent(conversationId)}/read`,
+            { method: 'POST' }
+          )
+        ).unread_count,
+      () => staticDemoStore.markConversationRead(conversationId)
     );
-    return res.unread_count;
   },
 
   subscribeMessages(onMessage) {
     const token = getToken();
-    if (!token) return () => {};
+    if (!token || isStaticDemoToken(token)) return () => {};
     const es = new EventSource(`/api/events?token=${encodeURIComponent(token)}`);
     const handler = (ev: MessageEvent) => {
       try {
@@ -376,107 +504,177 @@ export const localServerProvider: UniMarketApi = {
   },
 
   async submitReport(data) {
-    await request('/api/reports', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    await withStaticFallback(
+      () =>
+        request('/api/reports', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        }),
+      () => {
+        staticDemoStore.submitReport(data);
+      }
+    );
   },
 
   adminGetVerifications() {
-    return request<VerificationRequest[]>('/api/admin/verifications');
+    return withStaticFallback(
+      () => request<VerificationRequest[]>('/api/admin/verifications'),
+      () => staticDemoStore.adminGetVerifications()
+    );
   },
 
   async adminReviewVerification(id, decision) {
-    await request(`/api/admin/verifications/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ decision }),
-    });
+    await withStaticFallback(
+      () =>
+        request(`/api/admin/verifications/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ decision }),
+        }),
+      () => {
+        staticDemoStore.adminReviewVerification(id, decision);
+      }
+    );
   },
 
   adminGetReports() {
-    return request<Report[]>('/api/admin/reports');
+    return withStaticFallback(
+      () => request<Report[]>('/api/admin/reports'),
+      () => staticDemoStore.adminGetReports()
+    );
   },
 
   async adminUpdateReport(id, status) {
-    await request(`/api/admin/reports/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
+    await withStaticFallback(
+      () =>
+        request(`/api/admin/reports/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        }),
+      () => {
+        staticDemoStore.adminUpdateReport(id, status);
+      }
+    );
   },
 
   adminGetListings() {
-    return request<Listing[]>('/api/admin/listings');
+    return withStaticFallback(
+      () => request<Listing[]>('/api/admin/listings'),
+      () => staticDemoStore.adminGetListings()
+    );
   },
 
   async adminSetListingStatus(id, status: ListingStatus) {
-    await request(`/api/listings/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
+    await withStaticFallback(
+      () =>
+        request(`/api/listings/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status }),
+        }),
+      () => {
+        staticDemoStore.adminSetListingStatus(id, status);
+      }
+    );
   },
 
   async adminDeleteListing(id) {
-    await request(`/api/listings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await withStaticFallback(
+      () => request(`/api/listings/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => {
+        staticDemoStore.adminDeleteListing(id);
+      }
+    );
   },
 
-  async adminDeleteDemoListings() {
-    const res = await request<{ deleted: number }>('/api/admin/demo-listings', { method: 'DELETE' });
-    return res.deleted;
+  adminDeleteDemoListings() {
+    return withStaticFallback(
+      async () =>
+        (await request<{ deleted: number }>('/api/admin/demo-listings', { method: 'DELETE' }))
+          .deleted,
+      () => staticDemoStore.adminDeleteDemoListings()
+    );
   },
 
   adminSaveUniversity(data) {
-    if (data.id) {
-      return request<University>(`/api/admin/universities/${encodeURIComponent(data.id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      });
-    }
-    return request<University>('/api/admin/universities', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        data.id
+          ? request<University>(`/api/admin/universities/${encodeURIComponent(data.id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify(data),
+            })
+          : request<University>('/api/admin/universities', {
+              method: 'POST',
+              body: JSON.stringify(data),
+            }),
+      () => staticDemoStore.adminSaveUniversity(data)
+    );
   },
 
   adminSaveCategory(data) {
-    if (data.id) {
-      return request<Category>(`/api/admin/categories/${encodeURIComponent(data.id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      });
-    }
-    return request<Category>('/api/admin/categories', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        data.id
+          ? request<Category>(`/api/admin/categories/${encodeURIComponent(data.id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify(data),
+            })
+          : request<Category>('/api/admin/categories', {
+              method: 'POST',
+              body: JSON.stringify(data),
+            }),
+      () => staticDemoStore.adminSaveCategory(data)
+    );
   },
 
   adminGetUsers() {
-    return request<AdminUserSummary[]>('/api/admin/users');
+    return withStaticFallback(
+      () => request<AdminUserSummary[]>('/api/admin/users'),
+      () => staticDemoStore.adminGetUsers()
+    );
   },
 
   adminGetDomains() {
-    return request<UniversityDomain[]>('/api/admin/domains');
+    return withStaticFallback(
+      () => request<UniversityDomain[]>('/api/admin/domains'),
+      () => staticDemoStore.adminGetDomains()
+    );
   },
 
   adminCreateDomain(data) {
-    return request<UniversityDomain>('/api/admin/domains', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        request<UniversityDomain>('/api/admin/domains', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        }),
+      () => staticDemoStore.adminCreateDomain(data)
+    );
   },
 
   adminUpdateDomain(id, data) {
-    return request<UniversityDomain>(`/api/admin/domains/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
+    return withStaticFallback(
+      () =>
+        request<UniversityDomain>(`/api/admin/domains/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(data),
+        }),
+      () => staticDemoStore.adminUpdateDomain(id, data)
+    );
   },
 
   async adminDeleteDomain(id) {
-    await request(`/api/admin/domains/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await withStaticFallback(
+      () => request(`/api/admin/domains/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+      () => {
+        staticDemoStore.adminDeleteDomain(id);
+      }
+    );
   },
 
   adminGetDomainAuditLogs() {
-    return request<DomainAuditLog[]>('/api/admin/domain-audit-logs');
+    return withStaticFallback(
+      () => request<DomainAuditLog[]>('/api/admin/domain-audit-logs'),
+      () => staticDemoStore.adminGetDomainAuditLogs()
+    );
   },
 };
