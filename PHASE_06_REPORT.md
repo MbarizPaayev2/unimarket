@@ -25,7 +25,7 @@ Phase 06 executed pre-deployment baseline checks (R1), final security auditing a
 
 ## 2. R1 Pre-Deployment Baseline & Repository Inspection
 
-Read-only baseline inspection ran in `d:\Users\007\Desktop\unimarket` on Windows (`Node v22.18.0`, `npm 10.9.3`) prior to any Phase 06 edits:
+Read-only baseline inspection ran in `<repo-root>` on Windows (`Node v22.18.0`, `npm 10.9.3`) prior to any Phase 06 edits:
 
 | # | Check | Status | Duration | Recorded Outcome |
 |---|---|---|---|---|

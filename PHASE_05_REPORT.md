@@ -155,7 +155,7 @@ Verified `src/contexts/AuthContext.tsx` and `src/pages/MessagesPage.tsx`:
 ---
 
 ## 12. CI Infrastructure
-Created **[.github/workflows/ci.yml](file:///d:/Users/007/Desktop/unimarket/.github/workflows/ci.yml)** (triggered on `push` to `main` and `pull_request`, Node 22):
+Created **[.github/workflows/ci.yml](./.github/workflows/ci.yml)** (triggered on `push` to `main` and `pull_request`, Node 22):
 1. `npm ci`
 2. `npm run build` (`tsc -b && vite build`)
 3. `npm run verify:e2e`

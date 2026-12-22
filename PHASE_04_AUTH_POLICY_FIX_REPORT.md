@@ -54,10 +54,7 @@ Registration is enforced at **every layer** using identical rules (strict email 
 
 ## 3. Existing Accounts Review (Untouched)
 
-Per Section 5, existing accounts were **not deleted or modified**. Inspection of `server/data/unimarket.db` shows 3 pre-existing local development accounts registered with `gmail.com` prior to this policy update:
-- `tmn007a@gmail.com`
-- `pmn007a@gmail.com`
-- `test@gmail.com`
+Per Section 5, existing accounts were **not deleted or modified**. Inspection of `server/data/unimarket.db` shows 3 pre-existing local development test accounts registered with generic email domains prior to this policy update *(email addresses redacted)*.
 
 These accounts remain untouched for separate administrative review. Existing legitimate accounts (e.g., `admin@unimarket.local`) continue to log in normally.
 

@@ -73,7 +73,7 @@ Executed in structured tracks with strict non-overlapping file ownership:
 ---
 
 ## 7. Database & Migration Changes
-- Added **[005_university_domains_and_audit.sql](file:///d:/Users/007/Desktop/unimarket/supabase/migrations/005_university_domains_and_audit.sql)** (additive, backward-compatible with `001`–`004`):
+- Added **[005_university_domains_and_audit.sql](./supabase/migrations/005_university_domains_and_audit.sql)** (additive, backward-compatible with `001`–`004`):
   - `public.university_domains` with normalized `CHECK` regex & `UNIQUE (domain)`
   - `public.university_domain_audit_logs`
   - `public.is_generic_email_domain()` helper
