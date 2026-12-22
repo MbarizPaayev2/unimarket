@@ -15,18 +15,21 @@ export function Logo({ size = 'md', showWordmark = true, className }: LogoProps)
     size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-lg' : 'text-xl';
 
   return (
-    <span className={cn('inline-flex items-center gap-2.5 select-none', className)}>
+    <span className={cn('inline-flex items-center gap-2 select-none', className)}>
       {!imgFailed ? (
-        <img
-          src="/favicon.svg"
-          alt="UniMarket"
-          width={iconSize}
-          height={iconSize}
-          decoding="async"
-          className="object-contain shrink-0 block"
-          style={{ width: iconSize, height: iconSize }}
-          onError={() => setImgFailed(true)}
-        />
+        <picture className="shrink-0">
+          <source srcSet="/logo.webp" type="image/webp" />
+          <img
+            src="/logo.png"
+            alt="UniMarket"
+            width={iconSize}
+            height={iconSize}
+            decoding="async"
+            className="object-contain rounded-lg shrink-0 block"
+            style={{ width: iconSize, height: iconSize }}
+            onError={() => setImgFailed(true)}
+          />
+        </picture>
       ) : (
         <span
           aria-hidden="true"
