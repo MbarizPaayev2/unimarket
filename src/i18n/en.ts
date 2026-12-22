@@ -58,6 +58,12 @@ export const en: TranslationDict = {
     tech: 'Tech',
     notes: 'Notes',
     other: 'Other',
+    descBooks: 'Textbooks, problem sets, dictionaries, and exam guides',
+    descTech: 'Calculators, laptops, tablets, and study accessories',
+    descNotes: 'Term lectures and study notes',
+    descOther: 'Lab gear and campus essentials',
+    countLabel: '{count} listings',
+    browseCta: 'Browse listings',
   },
   listing: {
     sale: 'Sale',

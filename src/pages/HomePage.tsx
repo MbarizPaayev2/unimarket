@@ -21,6 +21,13 @@ import { ButtonLink } from '../components/ui/Button';
 import { SearchField } from '../components/ui/SearchField';
 import { EmptyState, ErrorState, LoadingGrid, Skeleton } from '../components/ui/StateViews';
 
+const CATEGORY_ORDER: Record<string, number> = {
+  books: 0,
+  tech: 1,
+  notes: 2,
+  other: 3,
+};
+
 const CATEGORY_ICONS: Record<string, typeof BookOpen> = {
   books: BookOpen,
   tech: Laptop,
@@ -78,10 +85,12 @@ export function HomePage() {
 
   const [query, setQuery] = useState('');
   const [newest, setNewest] = useState<Listing[]>([]);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const requestIdRef = useRef(0);
+  const countReqIdRef = useRef(0);
 
   const loadListings = useCallback(async () => {
     const reqId = ++requestIdRef.current;
@@ -105,6 +114,49 @@ export function HomePage() {
       requestIdRef.current += 1;
     };
   }, [loadListings]);
+
+  useEffect(() => {
+    if (categories.length === 0) return;
+    const reqId = ++countReqIdRef.current;
+    void Promise.all(
+      categories.map(async (cat) => {
+        try {
+          const res = await api.listListings({ category: cat.slug, limit: 1 });
+          return [cat.slug, res.total] as const;
+        } catch {
+          return null;
+        }
+      })
+    ).then((entries) => {
+      if (reqId !== countReqIdRef.current) return;
+      const next: Record<string, number> = {};
+      for (const entry of entries) {
+        if (entry) next[entry[0]] = entry[1];
+      }
+      setCategoryCounts(next);
+    });
+    return () => {
+      countReqIdRef.current += 1;
+    };
+  }, [categories]);
+
+  const orderedCategories = useMemo(() => {
+    return [...categories].sort((a, b) => {
+      const oa = CATEGORY_ORDER[a.slug] ?? 99;
+      const ob = CATEGORY_ORDER[b.slug] ?? 99;
+      return oa - ob;
+    });
+  }, [categories]);
+
+  const categoryDescs: Record<string, string> = useMemo(
+    () => ({
+      books: t.categories.descBooks,
+      tech: t.categories.descTech,
+      notes: t.categories.descNotes,
+      other: t.categories.descOther,
+    }),
+    [t.categories.descBooks, t.categories.descTech, t.categories.descNotes, t.categories.descOther]
+  );
 
   const sortedUniversities = useMemo(() => {
     return [...universities].sort((a, b) => {
@@ -197,34 +249,114 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 3. Categories — compact quick-discovery band on clean surface with recessed tiles */}
-      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)] py-10 sm:py-12">
+      {/* 3. Categories — asymmetric Bento layout (Kitablar hero tile, Texnika wide, Konspektlər & Digər compact) */}
+      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)] py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <h2 className="text-base sm:text-lg font-semibold font-heading text-[var(--text-primary)] mb-4">
-            {t.home.categoriesTitle}
-          </h2>
+          <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
+            <h2 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[var(--text-primary)]">
+              {t.home.categoriesTitle}
+            </h2>
+            <Link
+              to="/listings"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline shrink-0"
+            >
+              <span>{t.home.viewAll}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
           {catalogLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 rounded-2xl" />
-              ))}
+            <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-3.5 sm:gap-4">
+              <Skeleton className="col-span-2 lg:col-span-6 lg:row-span-2 h-44 lg:h-full lg:min-h-[268px] rounded-[22px]" />
+              <Skeleton className="col-span-2 lg:col-span-6 h-32 rounded-[22px]" />
+              <Skeleton className="col-span-1 lg:col-span-3 h-32 rounded-[22px]" />
+              <Skeleton className="col-span-1 lg:col-span-3 h-32 rounded-[22px]" />
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-              {categories.map((cat) => {
+            <div className="grid grid-cols-2 lg:grid-cols-12 lg:grid-rows-2 gap-3.5 sm:gap-4">
+              {orderedCategories.map((cat) => {
                 const Icon = CATEGORY_ICONS[cat.slug] ?? Package;
+                const name = lang === 'en' ? cat.name_en : cat.name_az;
+                const desc = categoryDescs[cat.slug];
+                const count = categoryCounts[cat.slug];
+                const isPrimary = cat.slug === 'books';
+                const isWide = cat.slug === 'tech';
+
+                const spanClass = isPrimary
+                  ? 'col-span-2 lg:col-span-6 lg:row-span-2 min-h-[188px] lg:min-h-[272px] p-6 sm:p-7'
+                  : isWide
+                    ? 'col-span-2 lg:col-span-6 min-h-[128px] p-5 sm:p-6'
+                    : 'col-span-1 lg:col-span-3 min-h-[132px] p-4 sm:p-5';
+
                 return (
                   <Link
                     key={cat.id}
                     to={`/listings?category=${encodeURIComponent(cat.slug)}`}
-                    className="group rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:bg-[var(--bg-surface)] hover:border-[var(--border-interactive)] hover:shadow-[var(--shadow-sm)] p-3.5 sm:p-4 flex items-center gap-3 min-w-0 transition-all duration-150"
+                    className={`group relative overflow-hidden rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-default)] hover:bg-[var(--bg-surface)] hover:border-[var(--border-interactive)] hover:shadow-[var(--shadow-sm)] flex flex-col justify-between min-w-0 transition-all duration-200 ${spanClass}`}
                   >
-                    <span className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] group-hover:bg-[var(--accent-soft)] border border-[var(--border-default)] group-hover:border-transparent text-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors">
-                      <Icon className="w-5 h-5" aria-hidden="true" />
-                    </span>
-                    <span className="font-heading font-semibold text-[var(--text-primary)] text-sm sm:text-base leading-tight">
-                      {lang === 'en' ? cat.name_en : cat.name_az}
-                    </span>
+                    {isPrimary && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 um-hero-ambient opacity-80 group-hover:opacity-100 transition-opacity"
+                      />
+                    )}
+                    <div className="relative flex items-start justify-between gap-3">
+                      <span
+                        className={`rounded-2xl bg-[var(--bg-surface)] group-hover:bg-[var(--accent-soft)] border border-[var(--border-default)] group-hover:border-transparent text-[var(--accent-primary)] flex items-center justify-center shrink-0 transition-colors ${
+                          isPrimary ? 'w-12 h-12 sm:w-14 sm:h-14' : 'w-10 h-10 sm:w-11 sm:h-11'
+                        }`}
+                      >
+                        <Icon
+                          className={isPrimary ? 'w-6 h-6 sm:w-7 sm:h-7' : 'w-5 h-5'}
+                          aria-hidden="true"
+                        />
+                      </span>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {typeof count === 'number' && (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-default)] text-[11px] font-semibold text-[var(--text-secondary)] tabular-nums">
+                            {t.categories.countLabel.replace('{count}', String(count))}
+                          </span>
+                        )}
+                        <ArrowRight
+                          className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] group-hover:translate-x-0.5 transition-all hidden sm:block"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="relative mt-5 space-y-1.5">
+                      <h3
+                        className={`font-heading font-bold tracking-tight text-[var(--text-primary)] leading-tight ${
+                          isPrimary
+                            ? 'text-2xl sm:text-3xl'
+                            : isWide
+                              ? 'text-lg sm:text-xl'
+                              : 'text-base sm:text-lg'
+                        }`}
+                      >
+                        {name}
+                      </h3>
+                      {desc && (
+                        <p
+                          className={`text-[var(--text-secondary)] leading-relaxed ${
+                            isPrimary
+                              ? 'text-sm sm:text-[15px] max-w-md'
+                              : 'text-xs sm:text-sm line-clamp-2'
+                          }`}
+                        >
+                          {desc}
+                        </p>
+                      )}
+                      {isPrimary && (
+                        <span className="inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-[var(--accent-primary)]">
+                          <span>{t.categories.browseCta}</span>
+                          <ArrowRight
+                            className="w-4 h-4 group-hover:translate-x-1 transition-transform"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
+                    </div>
                   </Link>
                 );
               })}

@@ -56,6 +56,12 @@ export const az = {
     tech: 'Texnika',
     notes: 'Konspektlər',
     other: 'Digər',
+    descBooks: 'Dərsliklər, problem kitabları, lüğətlər və imtahan vəsaitləri',
+    descTech: 'Kalkulyator, noutbuk, planşet və dərs aksesuarları',
+    descNotes: 'Semestr mühazirələri və konspektlər',
+    descOther: 'Laboratoriya və kampus əşyaları',
+    countLabel: '{count} elan',
+    browseCta: 'Elanlara bax',
   },
   listing: {
     sale: 'Satış',
