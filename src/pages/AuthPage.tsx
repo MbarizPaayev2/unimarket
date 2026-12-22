@@ -180,7 +180,7 @@ function UniversityCombobox({
             if (!open) setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none truncate"
+          className="flex-1 min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus-visible:outline-none truncate"
         />
 
         {(selected || query) && (

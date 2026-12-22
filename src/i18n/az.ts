@@ -1,7 +1,7 @@
 export const az = {
   brand: {
     tagline: 'Tələbələr üçün kampus bazarı',
-    taglineLong: 'Azərbaycan universitet tələbələri üçün dərs kitabları, texnika və konspektlərin təhlükəsiz alqı-satqı və icarə platforması.',
+    taglineLong: 'Dünyanın universitet tələbələri üçün dərs kitabları, texnika və konspektlərin təhlükəsiz alqı-satqı və icarə platforması.',
   },
   nav: {
     home: 'Ana səhifə',
@@ -393,7 +393,7 @@ export const az = {
     sectionDescVerifications: 'Manual tələbə təsdiqi sorğularını nəzərdən keçirin və qərar verin.',
     sectionDescReports: 'İstifadəçilər tərəfindən göndərilən şikayətləri araşdırın.',
     sectionDescListings: 'Bütün elanları axtarın, gizlədin, göstərin və ya silin.',
-    sectionDescDomains: 'Azərbaycan universitetlərini və rəsmi təsdiqlənmiş e-poçt domenlərini idarə edin.',
+    sectionDescDomains: 'Universitetləri və rəsmi təsdiqlənmiş e-poçt domenlərini idarə edin.',
     sectionDescUsers: 'Qeydiyyatdan keçmiş istifadəçilər və təsdiq statusları.',
     sectionDescCategories: 'Bazar kateqoriyalarını görüntüləyin və yenisini əlavə edin.',
   },
@@ -436,7 +436,7 @@ export const az = {
   },
   static: {
     aboutTitle: 'UniMarket haqqında',
-    aboutIntro: 'UniMarket — Azərbaycan universitet tələbələri üçün yaradılmış tələbədən-tələbəyə kampus bazarıdır. Burada tələbələr öz universitetlərində istifadə olunmuş dərs kitablarını, texnikanı və mühazirə konspektlərini ala, sata və ya icarəyə götürə bilərlər.',
+    aboutIntro: 'UniMarket — dünya üzrə universitet tələbələri üçün yaradılmış tələbədən-tələbəyə qlobal kampus bazarıdır. Burada tələbələr öz universitetlərində istifadə olunmuş dərs kitablarını, texnikanı və mühazirə konspektlərini ala, sata və ya icarəyə götürə bilərlər.',
     problemTitle: 'Problem',
     problemText: 'Dərs materialları bahadır, keçən semestrin kitabları istifadəsiz qalır, sosial qruplarda isə satıcının tələbə olub-olmadığı yoxlanılmır.',
     solutionTitle: 'Həll',

@@ -3,7 +3,7 @@ import type { TranslationDict } from './az';
 export const en: TranslationDict = {
   brand: {
     tagline: 'The Peer-to-Peer Campus Marketplace for Students',
-    taglineLong: 'A safe peer-to-peer marketplace for university students in Azerbaijan to buy, sell and rent textbooks, tech and lecture notes.',
+    taglineLong: 'A safe peer-to-peer marketplace for university students worldwide to buy, sell and rent textbooks, tech and lecture notes.',
   },
   nav: {
     home: 'Home',
@@ -395,7 +395,7 @@ export const en: TranslationDict = {
     sectionDescVerifications: 'Review and decide on manual student verification requests.',
     sectionDescReports: 'Investigate and resolve reported listings.',
     sectionDescListings: 'Search, hide, restore, or delete marketplace listings.',
-    sectionDescDomains: 'Manage Azerbaijan universities and officially approved email domains.',
+    sectionDescDomains: 'Manage universities and officially approved email domains worldwide.',
     sectionDescUsers: 'Overview of registered accounts and verification statuses.',
     sectionDescCategories: 'View marketplace categories and add new ones.',
   },
@@ -438,7 +438,7 @@ export const en: TranslationDict = {
   },
   static: {
     aboutTitle: 'About UniMarket',
-    aboutIntro: 'UniMarket is a peer-to-peer campus marketplace built for university students in Azerbaijan. Students buy, sell and rent used textbooks, tech and lecture notes right on their own campus.',
+    aboutIntro: 'UniMarket is a global peer-to-peer campus marketplace built for university students worldwide. Students buy, sell and rent used textbooks, tech and lecture notes right on their own campus.',
     problemTitle: 'The problem',
     problemText: 'Course materials are expensive, last term’s books sit unused, and general social groups do not verify who is selling.',
     solutionTitle: 'The solution',

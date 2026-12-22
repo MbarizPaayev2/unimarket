@@ -127,6 +127,8 @@ OFFICIAL_UNIVERSITIES = [
     ("Azərbaycan Kooperasiya Universiteti", "AKU", "Bakı"),
     ("Bakı Biznes Universiteti", "BBU", "Bakı"),
     ("Azərbaycan Əmək və Sosial Münasibətlər Akademiyası", "AƏSMA", "Bakı"),
+    ("University of Oxford", "Oxford", "Oxford, UK"),
+    ("Harvard University", "Harvard", "Cambridge, USA"),
 ]
 
 # ---------- Helpers ----------
@@ -494,12 +496,39 @@ def init_db() -> None:
 
     ts = now_iso()
 
-    # Seed all 44 official Azerbaijan universities (deterministic IDs, empty email_domains)
+    # Seed official universities (deterministic IDs, empty email_domains by default)
     for name, short_name, city in OFFICIAL_UNIVERSITIES:
         db.execute(
             "INSERT OR IGNORE INTO universities (id, name, short_name, city, email_domains, is_active, created_at) VALUES (?, ?, ?, ?, '[]', 1, ?)",
             (stable_id("uni", short_name), name, short_name, city, ts),
         )
+
+    # Enable explicitly approved official domain for ADNSU / ASOIU (idempotent, preserves admin changes)
+    adnsu_uni = db.execute("SELECT id FROM universities WHERE short_name = 'ADNSU'").fetchone()
+    if adnsu_uni:
+        asoiu_domain = "asoiu.edu.az"
+        if not db.execute("SELECT id FROM university_domains WHERE domain = ?", (asoiu_domain,)).fetchone():
+            dom_id = stable_id("dom", asoiu_domain)
+            db.execute(
+                """
+                INSERT OR IGNORE INTO university_domains
+                  (id, university_id, domain, is_active, created_by, updated_by, created_at, updated_at)
+                VALUES (?, ?, ?, 1, NULL, NULL, ?, ?)
+                """,
+                (dom_id, adnsu_uni["id"], asoiu_domain, ts, ts),
+            )
+            active_rows = db.execute(
+                "SELECT domain FROM university_domains WHERE university_id = ? AND is_active = 1 ORDER BY domain ASC",
+                (adnsu_uni["id"],),
+            ).fetchall()
+            db.execute(
+                "UPDATE universities SET email_domains = ? WHERE id = ?",
+                (json.dumps([r["domain"] for r in active_rows]), adnsu_uni["id"]),
+            )
+            db.execute(
+                "INSERT INTO university_domain_audit_logs (id, domain_id, university_id, domain, action, actor_id, details, created_at) VALUES (?, ?, ?, ?, 'created', NULL, ?, ?)",
+                (uid(), dom_id, adnsu_uni["id"], asoiu_domain, "Enabled official domain asoiu.edu.az for ADNSU", ts),
+            )
 
     # Seed 4 categories (deterministic IDs)
     for name_az, name_en, slug, icon in [
