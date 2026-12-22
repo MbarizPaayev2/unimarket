@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6DE"/>
+      <stop offset="100%" stop-color="#FCEAB7"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-74" y="-92" width="148" height="184" rx="16" fill="#fff"/>
+      <g stroke="#FFB703" stroke-width="5">
+        <ellipse cx="0" cy="-22" rx="44" ry="16"/>
+        <ellipse cx="0" cy="-22" rx="44" ry="16" transform="rotate(60 0 -22)"/>
+        <ellipse cx="0" cy="-22" rx="44" ry="16" transform="rotate(-60 0 -22)"/>
+      </g>
+      <circle cx="0" cy="-22" r="7" fill="#0D2765" stroke="none"/>
+      <line x1="-46" y1="36" x2="46" y2="36" stroke="#94A3B8"/>
+      <line x1="-46" y1="54" x2="34" y2="54" stroke="#CBD5E1"/>
+      <line x1="-46" y1="72" x2="22" y2="72" stroke="#CBD5E1"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">PHYSICS I</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Konspekt / Notes</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EBF4FC"/>
+      <stop offset="100%" stop-color="#CEE4F8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-78" y="-92" width="156" height="184" rx="16" fill="#fff"/>
+      <polyline points="-28,-42 -50,-20 -28,2" stroke="#1C3DAA" stroke-width="7"/>
+      <polyline points="28,-42 50,-20 28,2" stroke="#1C3DAA" stroke-width="7"/>
+      <line x1="10" y1="-48" x2="-10" y2="8" stroke="#1A9FB8" stroke-width="6"/>
+      <line x1="-48" y1="36" x2="48" y2="36" stroke="#94A3B8"/>
+      <line x1="-48" y1="54" x2="32" y2="54" stroke="#CBD5E1"/>
+      <line x1="-48" y1="72" x2="16" y2="72" stroke="#CBD5E1"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">ALGORITHMS</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Konspekt / Notes</text>
+</svg>

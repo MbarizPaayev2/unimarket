@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAEFFB"/>
+      <stop offset="100%" stop-color="#D4E0F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-24 -76 A24 24 0 0 1 24 -76" stroke="#0D2765" stroke-width="7"/>
+      <rect x="-66" y="-66" width="132" height="156" rx="34" fill="#1C3DAA"/>
+      <rect x="-44" y="6" width="88" height="58" rx="16" fill="#fff"/>
+      <line x1="-26" y1="-22" x2="26" y2="-22" stroke="#1A9FB8" stroke-width="7"/>
+      <circle cx="0" cy="34" r="7" fill="#FFB703" stroke="none"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">CAMPUS BAG</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Digər / Other</text>
+</svg>

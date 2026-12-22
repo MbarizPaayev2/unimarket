@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCEBEB"/>
+      <stop offset="100%" stop-color="#F8D4D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="-76,68 -76,-68 60,68" fill="#fff"/>
+      <polygon points="-50,42 -50,-16 8,42" fill="#F2F5FC" stroke="#CE3336" stroke-width="4"/>
+      <line x1="-18" y1="-72" x2="72" y2="18" stroke="#0D2765" stroke-width="7"/>
+      <path d="M54 -6 L72 18 L48 6" fill="#FFB703" stroke="#0D2765" stroke-width="4"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">DRAFTING SET</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Digər / Other</text>
+</svg>

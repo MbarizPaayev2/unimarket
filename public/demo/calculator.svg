@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFEAFB"/>
+      <stop offset="100%" stop-color="#DDD3F8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" stroke="#0D2765" stroke-width="6" stroke-linejoin="round">
+      <rect x="-66" y="-96" width="132" height="192" rx="22" fill="#fff"/>
+      <rect x="-46" y="-74" width="92" height="44" rx="10" fill="#E6F5F3" stroke="#0A7A90" stroke-width="4"/>
+      <text x="34" y="-44" text-anchor="end" font-family="monospace" font-size="24" font-weight="700" fill="#0D2765" stroke="none">3.1416</text>
+      <g fill="#F2F5FC" stroke="#CBD5E1" stroke-width="3">
+        <rect x="-44" y="-14" width="24" height="20" rx="5"/><rect x="-12" y="-14" width="24" height="20" rx="5"/><rect x="20" y="-14" width="24" height="20" rx="5"/>
+        <rect x="-44" y="16" width="24" height="20" rx="5"/><rect x="-12" y="16" width="24" height="20" rx="5"/><rect x="20" y="16" width="24" height="20" rx="5"/>
+        <rect x="-44" y="46" width="24" height="24" rx="5"/><rect x="-12" y="46" width="24" height="24" rx="5"/>
+      </g>
+      <rect x="20" y="46" width="24" height="24" rx="5" fill="#6B4ADD" stroke="#6B4ADD"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">SCIENTIFIC</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Kalkulyator / Tech</text>
+</svg>

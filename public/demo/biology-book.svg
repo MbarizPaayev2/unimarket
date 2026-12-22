@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6F5F3"/>
+      <stop offset="100%" stop-color="#CBEBE7"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-78" y="-96" width="156" height="192" rx="14" fill="#fff"/>
+      <rect x="-78" y="-96" width="26" height="192" rx="8" fill="#0A7A90" stroke="#0A7A90"/>
+      <path d="M-20 -36 C12 -64, 48 -40, 26 2 C10 34, -22 22, -20 -36 Z" fill="#1A9FB8" fill-opacity="0.25" stroke="#0A7A90"/>
+      <path d="M-12 20 C4 -6, 18 -18, 28 -30" stroke="#0A7A90"/>
+      <line x1="-22" y1="54" x2="52" y2="54" stroke="#94A3B8" stroke-width="5"/>
+      <line x1="-22" y1="70" x2="36" y2="70" stroke="#CBD5E1" stroke-width="5"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">BIOLOGY I</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Dərslik / Textbook</text>
+</svg>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+server/data/
+server/uploads/
+.agents/
+graphify-out/
+.git/
+*.png
+*.webp
+*.svg
+*.lock
+package-lock.json

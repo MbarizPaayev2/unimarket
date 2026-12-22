@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFEAFB"/>
+      <stop offset="100%" stop-color="#DDD5FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-84 56 L-28 -52 L66 -12 L84 56 Z" fill="#fff" fill-opacity="0.9"/>
+      <path d="M-92 56 H92" stroke="#0D2765" stroke-width="8"/>
+      <path d="M-56 56 L22 -28" stroke="#6B4ADD" stroke-width="7"/>
+      <circle cx="-56" cy="56" r="6" fill="#6B4ADD" stroke="none"/>
+      <circle cx="22" cy="-28" r="6" fill="#6B4ADD" stroke="none"/>
+      <path d="M-96 -52 L44 -88" stroke="#1A9FB8" stroke-width="8"/>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">ALUMINUM</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Aksesuar / Tech</text>
+</svg>

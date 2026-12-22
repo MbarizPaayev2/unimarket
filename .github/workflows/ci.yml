@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check & production build
+        run: npm run build
+
+      - name: Run E2E security & functional suite
+        run: npm run verify:e2e
+
+      - name: Run Phase 04 domain & verification suite
+        run: node scripts/verify-phase04.mjs
+
+      - name: Run university-email auth policy suite
+        run: node --experimental-strip-types scripts/verify-auth-policy.mjs

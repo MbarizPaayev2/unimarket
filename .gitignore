@@ -1,0 +1,35 @@
+# Dependencies & Build
+node_modules
+dist
+*.tsbuildinfo
+
+# Environment (keep .env.example tracked)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Local Backend Data & Uploads
+server/data
+server/uploads
+
+# Tooling & Deployment Caches
+.vercel
+graphify-out/
+
+# Logs
+*.log
+
+# Certificates, Keys & Local Databases
+*.pem
+*.key
+*.p12
+*.crt
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+
+# OS Files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-navy: #0D2765;
+  --color-blue: #1C3DAA;
+  --color-teal: #0A7A90;
+  --color-light-teal: #1A9FB8;
+  --color-purple: #6B4ADD;
+  --color-yellow: #FFB703;
+  --color-red: #CE3336;
+  --color-page: #F2F5FC;
+
+  --font-heading: "Poppins", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --radius-card: 20px;
+}
+
+/* ============================================================
+   UniMarket Semantic Dual-Theme Tokens (Light & Dark Mode)
+   See DESIGN_SYSTEM.md for contrast ratios and usage rules.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #F2F5FC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #EDF1FA;
+  --bg-subtle-hover: #E2E8F5;
+  --bg-inset: #E8EEF9;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-overlay: rgba(13, 39, 101, 0.45);
+
+  /* Borders */
+  --border-default: rgba(13, 39, 101, 0.09);
+  --border-strong: rgba(13, 39, 101, 0.18);
+  --border-interactive: rgba(10, 122, 144, 0.45);
+
+  /* Typography */
+  --text-primary: #0D2765;
+  --text-secondary: #3D527A;
+  --text-muted: #4F6285;
+  --text-inverse: #FFFFFF;
+
+  /* Interactive accents */
+  --accent-primary: #0A7A90;
+  --accent-hover: #086274;
+  --accent-text-on: #FFFFFF;
+  --accent-soft: rgba(10, 122, 144, 0.10);
+
+  --brand-action: #0D2765;
+  --brand-action-hover: #1C3DAA;
+  --brand-logo-accent: #0A7A90;
+  --brand-icon-accent: #1A9FB8;
+  --brand-navy-ink: #0D2765;
+
+  /* Semantic status */
+  --status-success: #15803D;
+  --status-success-bg: rgba(21, 128, 61, 0.10);
+  --status-verified: #0A7A90;
+  --status-warning: #B45309;
+  --status-warning-solid: #FFB703;
+  --status-warning-bg: rgba(255, 183, 3, 0.18);
+  --status-danger: #B91C1C;
+  --status-danger-solid: #CE3336;
+  --status-danger-hover: #B1272A;
+  --status-danger-bg: rgba(206, 51, 54, 0.10);
+  --status-rent: #6B4ADD;
+  --status-rent-solid: #6B4ADD;
+  --status-rent-bg: rgba(107, 74, 221, 0.10);
+
+  /* Elevation & focus */
+  --shadow-xs: 0 1px 2px rgba(13, 39, 101, 0.05);
+  --shadow-sm: 0 4px 12px -4px rgba(13, 39, 101, 0.08);
+  --shadow-lg: 0 16px 36px -10px rgba(13, 39, 101, 0.16);
+  --focus-ring: #0A7A90;
+  --focus-ring-soft: rgba(10, 122, 144, 0.22);
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces (stepped midnight navy-slate, never pure black) */
+  --bg-canvas: #080E1E;
+  --bg-surface: #0F182E;
+  --bg-elevated: #162240;
+  --bg-subtle: #131E38;
+  --bg-subtle-hover: #1B294A;
+  --bg-inset: #0A1124;
+  --bg-glass: rgba(15, 24, 46, 0.90);
+  --bg-overlay: rgba(4, 8, 20, 0.72);
+
+  /* Borders */
+  --border-default: rgba(148, 175, 224, 0.14);
+  --border-strong: rgba(148, 175, 224, 0.26);
+  --border-interactive: rgba(34, 181, 205, 0.50);
+
+  /* Typography */
+  --text-primary: #F0F4FC;
+  --text-secondary: #B4C2DC;
+  --text-muted: #8294B4;
+  --text-inverse: #0D2765;
+
+  /* Interactive accents */
+  --accent-primary: #22B5CD;
+  --accent-hover: #38C6DD;
+  --accent-text-on: #061420;
+  --accent-soft: rgba(34, 181, 205, 0.14);
+
+  --brand-action: #2F56D0;
+  --brand-action-hover: #3F66E0;
+  --brand-logo-accent: #22B5CD;
+  --brand-icon-accent: #22B5CD;
+
+  /* Semantic status */
+  --status-success: #34D399;
+  --status-success-bg: rgba(52, 211, 153, 0.14);
+  --status-verified: #22B5CD;
+  --status-warning: #FFC433;
+  --status-warning-solid: #FFB703;
+  --status-warning-bg: rgba(255, 183, 3, 0.15);
+  --status-danger: #F87171;
+  --status-danger-solid: #DC3B3E;
+  --status-danger-hover: #C42E31;
+  --status-danger-bg: rgba(248, 113, 113, 0.14);
+  --status-rent: #A78BFA;
+  --status-rent-solid: #7C5CEB;
+  --status-rent-bg: rgba(167, 139, 250, 0.15);
+
+  /* Elevation & focus */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(148, 175, 224, 0.08);
+  --shadow-lg: 0 20px 44px -10px rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(148, 175, 224, 0.16);
+  --focus-ring: #38C6DD;
+  --focus-ring-soft: rgba(56, 198, 221, 0.30);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  overflow-x: clip; /* Preserves position: sticky on header & filter sidebar */
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: "Poppins", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.um-card {
+  background-color: var(--bg-surface);
+  border-radius: 20px;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
+}
+
+.um-card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.um-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--border-interactive);
+}
+
+/* Visible keyboard focus meeting WCAG 2.1 AA (1.4.11) */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Safe bottom spacing on mobile for 5-tab bottom navigation */
+.pb-mobile-nav {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .pb-mobile-nav {
+    padding-bottom: 2rem;
+  }
+}
+
+/* Hide scrollbars on horizontal chip/tab rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Hide native browser select arrow so only custom Lucide chevron renders */
+select.um-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: none;
+  background-repeat: no-repeat;
+}
+
+select.um-select::-ms-expand {
+  display: none;
+}
+
+/* Hide native WebKit search clear button so only custom clear button renders */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .um-card {
+    border: 1px solid CanvasText;
+  }
+}

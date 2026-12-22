@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6F5F3"/>
+      <stop offset="100%" stop-color="#C6EAE5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="90" fill="#ffffff" fill-opacity="0.38"/>
+  <circle cx="70" cy="390" r="110" fill="#ffffff" fill-opacity="0.32"/>
+  <g transform="translate(300 220)" fill="none" stroke="#0D2765" stroke-width="5" stroke-linejoin="round">
+      <rect x="-86" y="-58" width="172" height="116" rx="14" fill="#0A7A90" stroke="#0D2765"/>
+      <rect x="-46" y="-24" width="66" height="48" rx="6" fill="#0D2765"/>
+      <circle cx="48" cy="-22" r="14" fill="#FFB703" stroke="#0D2765"/>
+      <rect x="34" y="10" width="28" height="24" rx="4" fill="#fff"/>
+      <g stroke="#E2E8F0" stroke-width="4" stroke-linecap="round">
+        <line x1="-68" y1="-72" x2="-68" y2="-58"/><line x1="-48" y1="-72" x2="-48" y2="-58"/><line x1="-28" y1="-72" x2="-28" y2="-58"/>
+        <line x1="-68" y1="58" x2="-68" y2="72"/><line x1="-48" y1="58" x2="-48" y2="72"/><line x1="-28" y1="58" x2="-28" y2="72"/>
+      </g>
+    </g>
+  <text x="300" y="378" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="22" font-weight="700" fill="#0D2765" letter-spacing="1">IOT / LAB KIT</text>
+  <text x="300" y="406" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="500" fill="#475569">Texnika / Tech</text>
+</svg>
