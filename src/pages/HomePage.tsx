@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -28,7 +28,7 @@ const CATEGORY_ICONS: Record<string, typeof BookOpen> = {
   other: Package,
 };
 
-function UniversityPill({
+function UniversityLogoItem({
   uni,
   decorative = false,
 }: {
@@ -43,28 +43,29 @@ function UniversityPill({
       to={`/listings?university_id=${encodeURIComponent(uni.id)}`}
       tabIndex={decorative ? -1 : undefined}
       title={uni.name}
-      className="inline-flex items-center gap-2 h-11 pl-2 pr-4 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-interactive)] hover:bg-[var(--bg-subtle)] transition-colors shrink-0 whitespace-nowrap"
+      aria-label={decorative ? undefined : uni.name}
+      className="group inline-flex items-center gap-3 px-2 py-1.5 rounded-xl shrink-0 whitespace-nowrap select-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
     >
-      <span className="w-7 h-7 rounded-full bg-[var(--logo-badge-bg)] border border-[var(--border-default)] flex items-center justify-center overflow-hidden shrink-0">
-        {logoSrc && !failed ? (
-          <img
-            src={logoSrc}
-            alt={decorative ? '' : uni.short_name}
-            width={22}
-            height={22}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailed(true)}
-            className="w-[22px] h-[22px] object-contain"
-          />
-        ) : (
-          <GraduationCap
-            className="w-4 h-4 text-[var(--accent-primary)] shrink-0"
-            aria-hidden="true"
-          />
-        )}
+      {logoSrc && !failed ? (
+        <img
+          src={logoSrc}
+          alt={decorative ? '' : uni.short_name}
+          width={36}
+          height={36}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="um-uni-logo w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+        />
+      ) : (
+        <GraduationCap
+          className="w-6 h-6 sm:w-7 sm:h-7 opacity-60 group-hover:opacity-100 group-hover:text-[var(--accent-primary)] transition-all duration-200 shrink-0"
+          aria-hidden="true"
+        />
+      )}
+      <span className="font-heading font-bold text-base sm:text-lg tracking-tight opacity-75 group-hover:opacity-100 transition-opacity duration-200">
+        {uni.short_name}
       </span>
-      <span>{uni.short_name}</span>
     </Link>
   );
 }
@@ -105,6 +106,14 @@ export function HomePage() {
     };
   }, [loadListings]);
 
+  const sortedUniversities = useMemo(() => {
+    return [...universities].sort((a, b) => {
+      const aHasLogo = UNIVERSITY_LOGOS[a.short_name] ? 1 : 0;
+      const bHasLogo = UNIVERSITY_LOGOS[b.short_name] ? 1 : 0;
+      return bHasLogo - aHasLogo;
+    });
+  }, [universities]);
+
   const handleSearch = () => {
     const q = query.trim();
     navigate(q ? `/listings?q=${encodeURIComponent(q)}` : '/listings');
@@ -112,79 +121,83 @@ export function HomePage() {
 
   return (
     <div className="space-y-10 sm:space-y-14 pb-10 sm:pb-14">
-      {/* Clean Minimalist Hero — no gradient blobs, no duplicate logo */}
-      <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--status-verified)] text-xs font-semibold mb-5">
-            <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t.home.heroBadge}</span>
-          </div>
+      <div>
+        {/* Clean Minimalist Hero — no gradient blobs, no duplicate logo */}
+        <section className="bg-[var(--bg-surface)] border-b border-[var(--border-default)]">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 text-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--status-verified)] text-xs font-semibold mb-5">
+              <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.home.heroBadge}</span>
+            </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold font-heading tracking-tight leading-[1.14] text-[var(--text-primary)] text-balance">
-            {t.home.heroTitle}
-          </h1>
+            <h1 className="text-3xl sm:text-5xl font-bold font-heading tracking-tight leading-[1.14] text-[var(--text-primary)] text-balance">
+              {t.home.heroTitle}
+            </h1>
 
-          <p className="mt-4 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
-            {t.home.heroSubtitle}
-          </p>
+            <p className="mt-4 text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+              {t.home.heroSubtitle}
+            </p>
 
-          <SearchField
-            id="home-search"
-            variant="hero"
-            value={query}
-            onChange={setQuery}
-            onSubmit={handleSearch}
-            placeholder={t.home.searchPlaceholder}
-            submitLabel={t.home.searchBtn}
-            className="mt-7 max-w-2xl mx-auto"
-          />
+            <SearchField
+              id="home-search"
+              variant="hero"
+              value={query}
+              onChange={setQuery}
+              onSubmit={handleSearch}
+              placeholder={t.home.searchPlaceholder}
+              submitLabel={t.home.searchBtn}
+              className="mt-7 max-w-2xl mx-auto"
+            />
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-            <ButtonLink to="/listings" variant="brand" size="md">
-              {t.home.exploreCta}
-            </ButtonLink>
-            <ButtonLink
-              to="/sell"
-              variant="outline"
-              size="md"
-              rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
-            >
-              {t.nav.sell}
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
-
-      {/* University Quick Filters — smooth infinite marquee with official logos */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <h2 className="text-lg sm:text-xl font-semibold font-heading text-[var(--text-primary)] mb-3.5">
-          {t.home.universitiesTitle}
-        </h2>
-        {catalogLoading ? (
-          <div className="flex gap-2.5 overflow-hidden pb-1">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <Skeleton key={i} className="h-11 w-28 rounded-full shrink-0" />
-            ))}
-          </div>
-        ) : universities.length === 0 ? (
-          <p className="text-sm text-[var(--text-muted)]">{t.home.universitiesEmpty}</p>
-        ) : (
-          <div className="um-marquee-mask py-1">
-            <div className="um-marquee-track">
-              <div className="flex items-center gap-2.5 pr-2.5">
-                {universities.map((uni) => (
-                  <UniversityPill key={uni.id} uni={uni} />
-                ))}
-              </div>
-              <div aria-hidden="true" className="flex items-center gap-2.5 pr-2.5">
-                {universities.map((uni) => (
-                  <UniversityPill key={`dup-${uni.id}`} uni={uni} decorative />
-                ))}
-              </div>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <ButtonLink to="/listings" variant="brand" size="md">
+                {t.home.exploreCta}
+              </ButtonLink>
+              <ButtonLink
+                to="/sell"
+                variant="outline"
+                size="md"
+                rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
+              >
+                {t.nav.sell}
+              </ButtonLink>
             </div>
           </div>
-        )}
-      </section>
+        </section>
+
+        {/* University Logo Wall — frameless editorial marquee attached seamlessly below Hero */}
+        <section className="bg-[var(--bg-marquee)] border-b border-[var(--border-default)] py-7 sm:py-9">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <h2 className="text-center text-xs sm:text-sm font-medium text-[var(--text-secondary)] mb-5 sm:mb-6">
+              {t.home.universitiesTitle}
+            </h2>
+            {catalogLoading ? (
+              <div className="flex items-center justify-center gap-10 overflow-hidden py-1">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <Skeleton key={i} className="h-8 w-28 rounded-lg shrink-0" />
+                ))}
+              </div>
+            ) : sortedUniversities.length === 0 ? (
+              <p className="text-center text-sm text-[var(--text-muted)]">{t.home.universitiesEmpty}</p>
+            ) : (
+              <div className="um-marquee-mask py-1">
+                <div className="um-marquee-track">
+                  <div className="flex items-center gap-10 sm:gap-14 pr-10 sm:pr-14">
+                    {sortedUniversities.map((uni) => (
+                      <UniversityLogoItem key={uni.id} uni={uni} />
+                    ))}
+                  </div>
+                  <div aria-hidden="true" className="flex items-center gap-10 sm:gap-14 pr-10 sm:pr-14">
+                    {sortedUniversities.map((uni) => (
+                      <UniversityLogoItem key={`dup-${uni.id}`} uni={uni} decorative />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
 
       {/* Categories (real catalog data, restrained single-color icons) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">

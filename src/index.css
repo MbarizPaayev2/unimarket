@@ -57,7 +57,7 @@
   --brand-logo-accent: #0A7A90;
   --brand-icon-accent: #1A9FB8;
   --brand-navy-ink: #0D2765;
-  --logo-badge-bg: #FFFFFF;
+  --bg-marquee: #F7F9FE;
 
   /* Semantic status */
   --status-success: #15803D;
@@ -117,7 +117,7 @@
   --brand-action-hover: #3F66E0;
   --brand-logo-accent: #22B5CD;
   --brand-icon-accent: #22B5CD;
-  --logo-badge-bg: #F0F4FC;
+  --bg-marquee: #0B1326;
 
   /* Semantic status */
   --status-success: #34D399;
@@ -169,20 +169,48 @@ select option {
 
 .um-marquee-mask {
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 .um-marquee-track {
   display: flex;
   width: max-content;
-  animation: um-marquee 90s linear infinite;
+  animation: um-marquee 110s linear infinite;
   will-change: transform;
 }
 
 .um-marquee-mask:hover .um-marquee-track,
 .um-marquee-mask:focus-within .um-marquee-track {
   animation-play-state: paused;
+}
+
+.um-uni-logo {
+  filter: grayscale(100%) contrast(1.06);
+  opacity: 0.72;
+  transition: filter 200ms ease, opacity 200ms ease, transform 200ms ease;
+}
+
+.group:hover .um-uni-logo,
+.group:focus-visible .um-uni-logo {
+  filter: grayscale(0%) contrast(1);
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+[data-theme="dark"] .um-uni-logo,
+.dark .um-uni-logo {
+  filter: grayscale(100%) brightness(1.4) contrast(1.08) drop-shadow(0 0 1px rgba(240, 244, 252, 0.5));
+  opacity: 0.78;
+}
+
+[data-theme="dark"] .group:hover .um-uni-logo,
+[data-theme="dark"] .group:focus-visible .um-uni-logo,
+.dark .group:hover .um-uni-logo,
+.dark .group:focus-visible .um-uni-logo {
+  filter: brightness(1.1) drop-shadow(0 0 2px rgba(240, 244, 252, 0.32));
+  opacity: 1;
+  transform: scale(1.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
