@@ -376,6 +376,21 @@ function seedIfNeeded() {
     ).run(adminId, adnsu ? adnsu.id : null, ts);
   }
 
+  // Seed local dev verified student (for local SQLite testing only; never used in Supabase production)
+  const studentEmail = 'student@unimarket.local';
+  const existingStudent = db.prepare('SELECT id FROM auth_users WHERE email = ?').get(studentEmail);
+  if (!existingStudent) {
+    const bdu = db.prepare("SELECT id FROM universities WHERE short_name = 'BDU'").get();
+    const studentId = uid();
+    const ts = nowIso();
+    db.prepare(
+      'INSERT INTO auth_users (id, email, password_hash, email_confirmed_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(studentId, studentEmail, hashPassword('Student123!'), ts, ts);
+    db.prepare(
+      "INSERT INTO profiles (id, first_name, avatar_url, university_id, verification_status, role, created_at) VALUES (?, 'Aysel', NULL, ?, 'verified', 'user', ?)"
+    ).run(studentId, bdu ? bdu.id : null, ts);
+  }
+
   // Seed 12 demo listings once (only if database has never had any listings)
   const listingCount = db.prepare('SELECT COUNT(*) AS c FROM listings').get().c;
   if (listingCount === 0) {
